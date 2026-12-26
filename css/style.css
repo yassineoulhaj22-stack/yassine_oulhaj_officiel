@@ -126,6 +126,7 @@ blockquote { margin: 0; }
   color: var(--sable); padding: 4px 0; border-bottom: 1px solid transparent;
 }
 .nav a:hover, .nav a:focus-visible { color: var(--or); border-bottom-color: var(--or); }
+.nav a[aria-current="page"] { color: var(--or); border-bottom-color: var(--or); }
 
 /* ----------  Accueil  ---------- */
 .hero { position: relative; padding: 30px 0 4px; overflow: hidden; }
@@ -637,8 +638,8 @@ html.intro-ouverte { overflow: hidden; }
   animation: intro-pose .9s var(--ease) both;
 }
 .intro__mono img {
-  width: 100%; height: auto;
-  border-radius: 20px;
+  width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover;
+  border-radius: 50%;
   border: 1px solid rgba(217, 178, 106, .34);
   box-shadow: 0 22px 44px rgba(0, 0, 0, .75);
   animation: intro-tourne 7s ease-in-out 1s infinite;
@@ -772,6 +773,8 @@ html.intro-ouverte { overflow: hidden; }
   border-radius: 16px; border: 1px solid var(--trait-clair);
   background: var(--noir2);
 }
+.lanceur__portrait { display: none; }
+.lanceur__portrait img { width: 100%; border-radius: 20px; border: 1px solid var(--trait); object-fit: cover; aspect-ratio: 4 / 5; object-position: 50% 18%; display: block; }
 .lanceur h1 { font-size: clamp(1.75rem, 7vw, 2.7rem); margin: 0; }
 .lanceur h1 .or { color: var(--or); }
 .lanceur__role {
@@ -851,7 +854,8 @@ html.intro-ouverte { overflow: hidden; }
 
 @media (min-width: 900px) {
   .lanceur { padding: 54px 0 68px; }
-  .lanceur__tete { grid-template-columns: 1fr 360px; gap: 30px; margin-bottom: 38px; }
+  .lanceur__tete { grid-template-columns: 1fr 300px; gap: 30px; margin-bottom: 38px; }
+  .lanceur__portrait { display: block; }
   .lanceur__scene { display: block; position: relative; width: 360px; height: 250px; }
   .lanceur__scene .scene {
     position: absolute; left: 50%; top: 0;
@@ -862,4 +866,112 @@ html.intro-ouverte { overflow: hidden; }
   .grille__icone { width: 68px; height: 68px; border-radius: 18px; }
   .grille__nom { font-size: 13.5px; }
   .lanceur__mono { width: 62px; height: 62px; }
+}
+
+/* ============================================================
+   PAGE TARIFS
+   Une ligne par prestation, deux packs, puis la comparaison
+   avec le marché. Sur le téléphone, les packs s’empilent et le
+   tableau devient une liste de lignes lisibles.
+   ============================================================ */
+.tarifs__bloc { margin-top: 40px; }
+.tarifs__bloc:first-of-type { margin-top: 0; }
+.tarifs__bloc > .groupe__titre { margin-bottom: 6px; }
+.tarifs__dit { color: var(--gris); max-width: 60ch; margin: 0 0 16px; font-size: 14.5px; }
+.tarifs__note { color: var(--gris); font-size: 12.5px; max-width: 66ch; margin: 16px 0 0; line-height: 1.55; }
+
+/* les prestations, à l’unité */
+.prestations { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--trait); }
+.prestations[hidden] { display: none; }
+.presta {
+  display: grid; grid-template-columns: 1fr auto; gap: 4px 16px;
+  padding: 16px 0; border-bottom: 1px solid var(--trait);
+}
+.presta__texte { min-width: 0; }
+.presta__nom { display: block; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+.presta__dit { display: block; margin-top: 5px; color: var(--gris); font-size: 14px; max-width: 58ch; }
+.presta__prix { color: var(--or); font-weight: 700; font-size: 16px; white-space: nowrap; text-align: right; padding-top: 2px; }
+
+/* les deux packs */
+.packs { display: grid; gap: 16px; margin: 18px 0 0; }
+.pack {
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 22px 20px 20px;
+  border: 1px solid var(--trait); border-radius: var(--rayon);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0));
+}
+.pack--phare {
+  border-color: rgba(217, 178, 106, .5);
+  background: linear-gradient(180deg, rgba(217, 178, 106, .10), rgba(255, 255, 255, 0));
+}
+.pack__nom { margin: 0; font-size: 1.15rem; }
+.pack__pour { margin: 0; color: var(--gris); font-size: 14px; }
+.pack__liste { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 9px; }
+.pack__liste li { position: relative; padding-left: 19px; color: var(--sable); font-size: 14.5px; line-height: 1.5; }
+.pack__liste li::before {
+  content: ""; position: absolute; left: 2px; top: .5em;
+  width: 7px; height: 7px; border: 1px solid var(--or); transform: rotate(45deg);
+}
+.pack__note { margin: 0; font-size: 12.5px; color: var(--or); }
+.pack__pied {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px;
+  border-top: 1px solid var(--trait); padding-top: 14px; margin-top: auto;
+}
+.pack__prix { font-size: 1.55rem; font-weight: 700; color: var(--or); letter-spacing: -.02em; }
+.pack__delai { font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--gris); }
+.pack__action { display: flex; }
+.pack__action .btn { width: 100%; }
+
+/* la comparaison avec le marché */
+.marche-cadre { margin-top: 16px; }
+.marche { width: 100%; border-collapse: collapse; font-size: 14px; }
+.marche th {
+  text-align: left; vertical-align: bottom; padding: 0 14px 10px 0;
+  font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--gris); font-weight: 500;
+  border-bottom: 1px solid var(--trait-clair);
+}
+.marche td { padding: 13px 14px 13px 0; border-bottom: 1px solid var(--trait); color: var(--sable); vertical-align: top; }
+.marche tr td:first-child { color: var(--papier); font-weight: 700; }
+.marche th:last-child, .marche td:last-child { text-align: right; padding-right: 0; }
+.marche th:last-child { color: var(--or); }
+.marche td.marche__moi { color: var(--or); font-weight: 700; white-space: nowrap; }
+
+/* pourquoi ces prix */
+.pourquoi {
+  border: 1px solid var(--trait); border-radius: var(--rayon);
+  padding: 24px 20px; background: var(--noir2);
+}
+.pourquoi h2 { font-size: clamp(1.25rem, 4.6vw, 1.7rem); margin-bottom: 12px; }
+.pourquoi p { margin: 0; color: var(--sable); max-width: 68ch; }
+
+.suite__texte { flex: 1 1 380px; min-width: 0; }
+.suite__actions { flex: 0 0 auto; }
+
+@media (min-width: 720px) {
+  .packs { grid-template-columns: 1fr 1fr; gap: 20px; }
+  .pack { padding: 26px 24px; }
+  .presta { grid-template-columns: 1fr 190px; }
+  .tarifs__bloc { margin-top: 56px; }
+  .pourquoi { padding: 32px 34px; }
+}
+
+/* Sur le téléphone, un tableau de quatre colonnes ne rentre pas :
+   chaque ligne devient un petit bloc, avec son intitulé devant. */
+@media (max-width: 719px) {
+  .marche thead { display: none; }
+  .marche, .marche tbody, .marche tr, .marche td { display: block; width: 100%; }
+  .marche tr { padding: 14px 0; border-bottom: 1px solid var(--trait); }
+  .marche td {
+    border: 0; padding: 3px 0;
+    display: flex; gap: 12px; justify-content: space-between; align-items: baseline;
+  }
+  .marche td::before {
+    content: attr(data-label);
+    font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--gris);
+    flex: 0 0 auto;
+  }
+  .marche td:first-child { display: block; font-size: 15px; padding: 0 0 6px; margin-bottom: 4px; }
+  .marche td:first-child::before { display: none; }
+  .marche td:last-child { text-align: left; }
 }
