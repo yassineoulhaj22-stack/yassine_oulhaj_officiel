@@ -486,6 +486,169 @@
     }
   }
 
+
+  /* ---------- page Tarifs ----------
+     Les textes viennent de contenu.js (ou de Firestore), et la grille
+     de prix peut être un PDF ou des images envoyés depuis l'admin. */
+  function pageTarifs() {
+    var racine = document.querySelector('[data-tarifs]');
+    if (!racine) { return; }
+    var T = (S.tarifs && typeof S.tarifs === 'object') ? S.tarifs : {};
+
+    /* les textes, un par un */
+    var champs = document.querySelectorAll('[data-tarifs]');
+    for (var i = 0; i < champs.length; i++) {
+      var cle = champs[i].getAttribute('data-tarifs');
+      if (T[cle] != null && String(T[cle]).trim()) { champs[i].textContent = T[cle]; }
+      else { champs[i].textContent = ''; }
+    }
+    if (T.titre) { document.title = 'Tarifs · ' + (S.nom || 'Portfolio'); }
+
+    /* à l'unité */
+    var ul = document.getElementById('tarifs-prestations');
+    var prestations = liste(T.prestations);
+    if (ul) {
+      ul.innerHTML = '';
+      if (!prestations.length) { ul.hidden = true; }
+      else {
+        ul.hidden = false;
+        for (var p1 = 0; p1 < prestations.length; p1++) {
+          var pr = prestations[p1] || {};
+          if (!pr.nom) { continue; }
+          var li = el('li', 'presta');
+          var tx = el('span', 'presta__texte');
+          tx.appendChild(el('span', 'presta__nom', pr.nom));
+          if (pr.texte) { tx.appendChild(el('span', 'presta__dit', pr.texte)); }
+          li.appendChild(tx);
+          li.appendChild(el('span', 'presta__prix', pr.prix || ''));
+          ul.appendChild(li);
+        }
+      }
+    }
+
+    /* les deux formules */
+    var zonePacks = document.getElementById('tarifs-packs');
+    var packs = liste(T.packs);
+    if (zonePacks) {
+      zonePacks.innerHTML = '';
+      for (var p2 = 0; p2 < packs.length; p2++) {
+        var pk = packs[p2] || {};
+        if (!pk.nom) { continue; }
+        var art = el('article', 'pack' + (pk.phare ? ' pack--phare' : ''));
+        art.appendChild(el('h3', 'pack__nom', pk.nom));
+        if (pk.pour) { art.appendChild(el('p', 'pack__pour', pk.pour)); }
+        var contient = liste(pk.contient);
+        if (contient.length) {
+          var ulc = el('ul', 'pack__liste');
+          for (var c1 = 0; c1 < contient.length; c1++) {
+            if (contient[c1]) { ulc.appendChild(el('li', null, contient[c1])); }
+          }
+          art.appendChild(ulc);
+        }
+        if (pk.note) { art.appendChild(el('p', 'pack__note', pk.note)); }
+        var pied = el('div', 'pack__pied');
+        pied.appendChild(el('span', 'pack__prix', pk.prix || ''));
+        if (pk.delai) { pied.appendChild(el('span', 'pack__delai', pk.delai)); }
+        art.appendChild(pied);
+        var act = el('div', 'pack__action');
+        var lienPack = lien('btn btn--primary', 'contact.html', 'Demander ce pack');
+        act.appendChild(lienPack);
+        art.appendChild(act);
+        zonePacks.appendChild(art);
+      }
+    }
+
+    /* la comparaison avec le marché */
+    var zoneMarche = document.getElementById('tarifs-marche');
+    var lignes = liste(T.marche);
+    if (zoneMarche) {
+      zoneMarche.innerHTML = '';
+      if (!lignes.length) { zoneMarche.hidden = true; }
+      else {
+        zoneMarche.hidden = false;
+        var entetes = liste(T.marcheEntetes);
+        if (entetes.length < 4) { entetes = ['Prestation', 'Agence au Maroc', 'Freelance installé', 'Moi']; }
+        var table = el('table', 'marche');
+        var thead = el('thead');
+        var trh = el('tr');
+        for (var e1 = 0; e1 < 4; e1++) { trh.appendChild(el('th', null, entetes[e1])); }
+        thead.appendChild(trh);
+        table.appendChild(thead);
+        var tbody = el('tbody');
+        for (var m1 = 0; m1 < lignes.length; m1++) {
+          var lg = lignes[m1] || {};
+          if (!lg.poste) { continue; }
+          var tr = el('tr');
+          tr.appendChild(el('td', null, lg.poste));
+          var cA = el('td', null, lg.agence || '');
+          cA.setAttribute('data-label', entetes[1]);
+          tr.appendChild(cA);
+          var cF = el('td', null, lg.freelance || '');
+          cF.setAttribute('data-label', entetes[2]);
+          tr.appendChild(cF);
+          var cM = el('td', 'marche__moi', lg.moi || '');
+          cM.setAttribute('data-label', entetes[3]);
+          tr.appendChild(cM);
+          tbody.appendChild(tr);
+        }
+        table.appendChild(tbody);
+        zoneMarche.appendChild(table);
+      }
+    }
+
+    /* la grille de prix envoyée depuis l'admin (PDF ou images) */
+    grillePrix(T);
+  }
+
+  /* Une page de PDF affichée en image : Cloudinary sait convertir le PDF,
+     ce qui évite d'attendre que la livraison des PDF soit autorisée. */
+  function pagePdf(url, n) {
+    return String(url).replace('/upload/', '/upload/f_jpg,w_1200,pg_' + n + '/');
+  }
+
+  function grillePrix(T) {
+    var zone = document.getElementById('tarifs-grille');
+    var bloc = document.getElementById('tarifs-grille-bloc');
+    if (!zone || !bloc) { return; }
+    var fichiers = liste(T.grilleFichiers);
+    zone.innerHTML = '';
+    if (!fichiers.length) { bloc.hidden = true; return; }
+    bloc.hidden = false;
+
+    for (var i = 0; i < fichiers.length; i++) {
+      var f = fichiers[i] || {};
+      var url = texte(f.url).trim();
+      if (!url) { continue; }
+      var figure = el('figure', 'grille-prix__item');
+      var pdf = texte(f.type) === 'pdf';
+      var pages = Math.max(1, Math.min(6, parseInt(f.pages, 10) || 1));
+      var lienPdf = null;
+
+      if (pdf) {
+        for (var n = 1; n <= pages; n++) {
+          var a = lien('grille-prix__page', pagePdf(url, n), '', true);
+          a.appendChild(img(pagePdf(url, n), (f.legende || 'Grille des prix') + ' — page ' + n, 900, 1273));
+          figure.appendChild(a);
+        }
+        if (f.livrable) {
+          lienPdf = lien('btn btn--ghost grille-prix__pdf', url, 'Ouvrir la grille (PDF)', true);
+        }
+      } else {
+        var aim = lien('grille-prix__page', url, '', true);
+        aim.appendChild(img(url, f.legende || 'Grille des prix', 1200, 1698));
+        figure.appendChild(aim);
+      }
+
+      if (f.legende || lienPdf) {
+        var cap = el('figcaption', 'grille-prix__legende');
+        if (f.legende) { cap.appendChild(el('span', null, f.legende)); }
+        if (lienPdf) { cap.appendChild(lienPdf); }
+        figure.appendChild(cap);
+      }
+      zone.appendChild(figure);
+    }
+  }
+
   /* ---------- formulaire de contact ---------- */
   function formulaire() {
     var form = document.getElementById('demande');
@@ -596,6 +759,7 @@
     grille();
     listeProjets();
     pageProjet();
+    pageTarifs();
     formulaire();
     if (brouillon) { signalerApercu(); }
     if (window.SCENE3D && window.SCENE3D.init) {

@@ -332,6 +332,12 @@
   }
 
   function envoyerCloudinary(fichier, genre, nom, progres) {
+    return envoyerCloudinaryDoc(fichier, genre, nom, progres).then(function (d) { return d.secure_url; });
+  }
+
+  /* La même chose, mais on garde toute la réponse : elle donne le nombre
+     de pages d'un PDF, ce qui sert à afficher la grille sur le site. */
+  function envoyerCloudinaryDoc(fichier, genre, nom, progres) {
     return new Promise(function (res, rej) {
       var url = 'https://api.cloudinary.com/v1_1/' + encodeURIComponent(txt(CDN.cloudName).trim()) +
         '/' + genre + '/upload';
@@ -348,7 +354,7 @@
       x.onload = function () {
         var d = null;
         try { d = JSON.parse(x.responseText); } catch (e) {}
-        if (x.status >= 200 && x.status < 300 && d && d.secure_url) { res(d.secure_url); return; }
+        if (x.status >= 200 && x.status < 300 && d && d.secure_url) { res(d); return; }
         rej(new Error(messageEnvoi(d && d.error && d.error.message)));
       };
       x.onerror = function () { rej(new Error('L’envoi n’a pas abouti. Vérifie la connexion et réessaie.')); };
@@ -431,6 +437,33 @@
           barre.fin();
           dire(e.message, 'err');
         });
+    });
+  }
+
+  /* Le PDF de la grille de prix. Cloudinary l'accepte à l'envoi, mais
+     refuse de le livrer tant que l'option n'est pas activée dans la
+     console : on le vérifie tout de suite et on le dit. */
+  function envoyerPdf(parent, cb) {
+    choisirFichier('application/pdf', function (f) {
+      if (f.size > 20 * 1024 * 1024) {
+        dire('PDF trop lourd : 20 Mo au maximum.', 'err');
+        return;
+      }
+      var barre = barreEnvoi(parent, 'Envoi du PDF…');
+      envoyerCloudinaryDoc(f, 'image', f.name, function (p) { barre.maj(p); })
+        .then(function (d) {
+          barre.texte('Vérification du lien…');
+          return fetch(d.secure_url, { method: 'HEAD', cache: 'no-store' })
+            .then(function (r) { return { url: d.secure_url, pages: d.pages || 1, livrable: !!r.ok }; })
+            .catch(function () { return { url: d.secure_url, pages: d.pages || 1, livrable: false }; });
+        })
+        .then(function (res) {
+          barre.fin();
+          cb(res);
+          touche();
+          dire(res.livrable ? 'PDF envoyé.' : 'PDF envoyé, mais Cloudinary ne le laisse pas encore ouvrir (voir la note).', res.livrable ? 'ok' : 'err');
+        })
+        .catch(function (e) { barre.fin(); dire(e.message, 'err'); });
     });
   }
 
@@ -527,6 +560,7 @@
   function redessinerCourant() {
     if (etat.vue === 'projet' && etat.index >= 0) { dessinerProjet(); }
     else if (etat.vue === 'textes') { dessinerTextes(); }
+    else if (etat.vue === 'tarifs') { dessinerTarifs(); }
     else { dessinerProjets(); }
   }
 
@@ -876,6 +910,208 @@
       { aide: 'Vide : le site prend l’écran du premier dossier. Aucun dossier : le monogramme reste seul.' });
   }
 
+
+  /* ============================================================
+     Vue : les tarifs
+     ============================================================ */
+  function dessinerTarifs() {
+    var f = $('form-tarifs');
+    if (!f) { return; }
+    f.innerHTML = '';
+    var S = etat.contenu.site = etat.contenu.site || {};
+    var T = S.tarifs = S.tarifs || {};
+    var sec;
+
+    /* --- les textes --- */
+    sec = bloc(f, 'Les textes', true);
+    champ(sec, 'Titre de la page', T.titre, function (v) { T.titre = v; });
+    champ(sec, 'Introduction', T.intro, function (v) { T.intro = v; }, { type: 'textarea', rows: 3 });
+    champ(sec, 'Titre « À l’unité »', T.uniteTitre, function (v) { T.uniteTitre = v; });
+    champ(sec, 'Titre « Deux formules »', T.packsTitre, function (v) { T.packsTitre = v; });
+    champ(sec, 'Texte sous ce titre', T.packsIntro, function (v) { T.packsIntro = v; }, { type: 'textarea', rows: 2 });
+    champ(sec, 'Note sous les formules', T.packsNote, function (v) { T.packsNote = v; }, { type: 'textarea', rows: 3 });
+    champ(sec, 'Titre « Le marché »', T.marcheTitre, function (v) { T.marcheTitre = v; });
+    champ(sec, 'Texte sous ce titre', T.marcheIntro, function (v) { T.marcheIntro = v; }, { type: 'textarea', rows: 2 });
+    champ(sec, 'Note sous le tableau', T.marcheNote, function (v) { T.marcheNote = v; }, { type: 'textarea', rows: 4 });
+    champ(sec, 'Titre « Pourquoi je suis moins cher »', T.pourquoiTitre, function (v) { T.pourquoiTitre = v; });
+    champ(sec, 'Le texte de cette partie', T.pourquoi, function (v) { T.pourquoi = v; }, { type: 'textarea', rows: 7 });
+    champ(sec, 'Titre du bas de page', T.ctaTitre, function (v) { T.ctaTitre = v; });
+    champ(sec, 'Texte du bas de page', T.ctaTexte, function (v) { T.ctaTexte = v; }, { type: 'textarea', rows: 3 });
+    champ(sec, 'Texte du bouton', T.ctaBouton, function (v) { T.ctaBouton = v; }, { placeholder: 'Demander un devis' });
+
+    /* --- les prestations --- */
+    sec = bloc(f, 'À l’unité : les prestations', false);
+    var prest = liste(T.prestations);
+    if (!prest.length) { sec.appendChild(el('p', 'note', 'Aucune prestation. Ajoute la première.')); }
+    prest.forEach(function (pr, i) {
+      var it = el('div', 'item');
+      var t = el('div', 'item__tete');
+      t.appendChild(el('span', 'item__num', 'Prestation ' + (i + 1)));
+      outils(t, i, prest.length, function (d) {
+        if (d === 'suppr') { prest.splice(i, 1); }
+        else { var j = i + d; if (j < 0 || j >= prest.length) { return; } var x = prest[i]; prest[i] = prest[j]; prest[j] = x; }
+        T.prestations = prest; touche(); dessinerTarifs();
+      });
+      it.appendChild(t);
+      champ(it, 'Nom', pr.nom, function (v) { pr.nom = v; });
+      champ(it, 'Ce que ça comprend', pr.texte, function (v) { pr.texte = v; }, { type: 'textarea', rows: 3 });
+      champ(it, 'Prix', pr.prix, function (v) { pr.prix = v; }, { placeholder: '1 200 DH' });
+      sec.appendChild(it);
+    });
+    var ajP = el('button', 'btn-mini ajout', '+ Ajouter une prestation');
+    ajP.type = 'button';
+    ajP.addEventListener('click', function () {
+      prest.push({ nom: '', texte: '', prix: '' });
+      T.prestations = prest; touche(); dessinerTarifs();
+    });
+    sec.appendChild(ajP);
+
+    /* --- les formules --- */
+    sec = bloc(f, 'Les formules (packs)', false);
+    var packs = liste(T.packs);
+    if (!packs.length) { sec.appendChild(el('p', 'note', 'Aucune formule. Ajoute la première.')); }
+    packs.forEach(function (pk, i) {
+      var it = el('div', 'item');
+      var t = el('div', 'item__tete');
+      t.appendChild(el('span', 'item__num', 'Formule ' + (i + 1)));
+      outils(t, i, packs.length, function (d) {
+        if (d === 'suppr') { packs.splice(i, 1); }
+        else { var j = i + d; if (j < 0 || j >= packs.length) { return; } var x = packs[i]; packs[i] = packs[j]; packs[j] = x; }
+        T.packs = packs; touche(); dessinerTarifs();
+      });
+      it.appendChild(t);
+      champ(it, 'Nom de la formule', pk.nom, function (v) { pk.nom = v; });
+      champ(it, 'Pour qui', pk.pour, function (v) { pk.pour = v; }, { type: 'textarea', rows: 2 });
+      champ(it, 'Ce qu’elle contient (une ligne par élément)',
+        liste(pk.contient).join('\n'),
+        function (v) { pk.contient = String(v).split('\n').map(function (x) { return x.trim(); }).filter(Boolean); },
+        { type: 'textarea', rows: 6 });
+      champ(it, 'Prix', pk.prix, function (v) { pk.prix = v; }, { placeholder: '7 900 DH' });
+      champ(it, 'Délai', pk.delai, function (v) { pk.delai = v; }, { placeholder: '3 semaines' });
+      champ(it, 'Petite note en or (facultative)', pk.note, function (v) { pk.note = v; });
+      var ph = champ(it, 'Mettre cette formule en avant', !!pk.phare, function (v) { pk.phare = !!v; }, { type: 'checkbox' });
+      ph.parentNode.querySelector('label').style.textTransform = 'none';
+      sec.appendChild(it);
+    });
+    var ajK = el('button', 'btn-mini ajout', '+ Ajouter une formule');
+    ajK.type = 'button';
+    ajK.addEventListener('click', function () {
+      packs.push({ nom: '', pour: '', contient: [], prix: '', delai: '', note: '', phare: false });
+      T.packs = packs; touche(); dessinerTarifs();
+    });
+    sec.appendChild(ajK);
+
+    /* --- le tableau du marché --- */
+    sec = bloc(f, 'Le marché : le tableau', false);
+    var entetes = liste(T.marcheEntetes);
+    if (entetes.length < 4) { entetes = ['Prestation', 'Agence au Maroc', 'Freelance installé', 'Moi']; T.marcheEntetes = entetes; }
+    for (var e = 0; e < 4; e++) {
+      (function (k) {
+        champ(sec, 'Titre de la colonne ' + (k + 1), entetes[k], function (v) { entetes[k] = v; T.marcheEntetes = entetes; });
+      })(e);
+    }
+    var lignes = liste(T.marche);
+    lignes.forEach(function (lg, i) {
+      var it = el('div', 'item');
+      var t = el('div', 'item__tete');
+      t.appendChild(el('span', 'item__num', 'Ligne ' + (i + 1)));
+      outils(t, i, lignes.length, function (d) {
+        if (d === 'suppr') { lignes.splice(i, 1); }
+        else { var j = i + d; if (j < 0 || j >= lignes.length) { return; } var x = lignes[i]; lignes[i] = lignes[j]; lignes[j] = x; }
+        T.marche = lignes; touche(); dessinerTarifs();
+      });
+      it.appendChild(t);
+      champ(it, 'Prestation', lg.poste, function (v) { lg.poste = v; });
+      champ(it, 'Prix d’une agence au Maroc', lg.agence, function (v) { lg.agence = v; });
+      champ(it, 'Prix d’un freelance installé', lg.freelance, function (v) { lg.freelance = v; });
+      champ(it, 'Mon prix', lg.moi, function (v) { lg.moi = v; });
+      sec.appendChild(it);
+    });
+    var ajL = el('button', 'btn-mini ajout', '+ Ajouter une ligne');
+    ajL.type = 'button';
+    ajL.addEventListener('click', function () {
+      lignes.push({ poste: '', agence: '', freelance: '', moi: '' });
+      T.marche = lignes; touche(); dessinerTarifs();
+    });
+    sec.appendChild(ajL);
+
+    /* --- la grille envoyée depuis le téléphone --- */
+    sec = bloc(f, 'La grille de prix (PDF ou images)', false);
+    sec.appendChild(el('p', 'note',
+      'Envoie ici ta grille : un PDF, ou les images que tu as déjà. Elles s’affichent en haut de la page Tarifs.'));
+    var fichiers = liste(T.grilleFichiers);
+    if (!fichiers.length) { sec.appendChild(el('p', 'note note--petit', 'Aucun fichier pour l’instant.')); }
+
+    fichiers.forEach(function (fi, i) {
+      var it = el('div', 'item');
+      var t = el('div', 'item__tete');
+      t.appendChild(el('span', 'item__num', (fi.type === 'pdf' ? 'PDF ' : 'Image ') + (i + 1)));
+      outils(t, i, fichiers.length, function (d) {
+        if (d === 'suppr') { fichiers.splice(i, 1); }
+        else { var j = i + d; if (j < 0 || j >= fichiers.length) { return; } var x = fichiers[i]; fichiers[i] = fichiers[j]; fichiers[j] = x; }
+        T.grilleFichiers = fichiers; touche(); dessinerTarifs();
+      });
+      it.appendChild(t);
+
+      if (fi.url) {
+        var vue = el('div', 'img-champ__vue');
+        var im = document.createElement('img');
+        im.alt = '';
+        im.src = fi.type === 'pdf'
+          ? String(fi.url).replace('/upload/', '/upload/f_jpg,w_400,pg_1/')
+          : fi.url;
+        im.onerror = function () { vue.textContent = 'aperçu indisponible'; };
+        vue.appendChild(im);
+        it.appendChild(vue);
+        it.appendChild(el('p', 'note note--petit', fi.type === 'pdf'
+          ? ('PDF, ' + (fi.pages || 1) + ' page(s).')
+          : 'Image.'));
+      }
+
+      var barre = el('div', 'item__boutons');
+      var bPdf = el('button', 'btn-mini', fi.url ? 'Remplacer par un PDF' : 'Envoyer un PDF');
+      bPdf.type = 'button';
+      bPdf.addEventListener('click', function () {
+        envoyerPdf(it, function (r) {
+          fi.url = r.url; fi.type = 'pdf'; fi.pages = r.pages; fi.livrable = r.livrable;
+          T.grilleFichiers = fichiers; dessinerTarifs();
+        });
+      });
+      barre.appendChild(bPdf);
+
+      var bImg = el('button', 'btn-mini', fi.url ? 'Remplacer par une image' : 'Envoyer une image');
+      bImg.type = 'button';
+      bImg.addEventListener('click', function () {
+        envoyerImage(it, function (url) {
+          fi.url = url; fi.type = 'image'; fi.pages = 1;
+          T.grilleFichiers = fichiers; dessinerTarifs();
+        });
+      });
+      barre.appendChild(bImg);
+      it.appendChild(barre);
+
+      champ(it, 'Légende (facultative)', fi.legende, function (v) { fi.legende = v; },
+        { placeholder: 'Grille des prix, décembre 2026' });
+
+      if (fi.type === 'pdf') {
+        var cb = champ(it, 'Afficher le bouton « Ouvrir le PDF »', !!fi.livrable,
+          function (v) { fi.livrable = !!v; },
+          { type: 'checkbox',
+            aide: 'Cloudinary refuse d’ouvrir les PDF tant que l’option n’est pas activée dans sa console. Le site affiche déjà les pages en images ; ce bouton s’ajoute quand la livraison des PDF est autorisée.' });
+        cb.parentNode.querySelector('label').style.textTransform = 'none';
+      }
+      sec.appendChild(it);
+    });
+
+    var ajF = el('button', 'btn-mini ajout', '+ Ajouter un fichier');
+    ajF.type = 'button';
+    ajF.addEventListener('click', function () {
+      fichiers.push({ url: '', type: 'image', pages: 1, legende: '', livrable: false });
+      T.grilleFichiers = fichiers; touche(); dessinerTarifs();
+    });
+    sec.appendChild(ajF);
+  }
+
   /* ============================================================
      Vue : les demandes (Firebase)
      ============================================================ */
@@ -1125,7 +1361,7 @@
      ============================================================ */
   function vue(nom) {
     etat.vue = nom;
-    ['projets', 'projet', 'textes', 'demandes', 'reglages'].forEach(function (v) {
+    ['projets', 'projet', 'textes', 'tarifs', 'demandes', 'reglages'].forEach(function (v) {
       var n = $('vue-' + v);
       if (n) { n.hidden = v !== nom; }
     });
@@ -1135,6 +1371,7 @@
       boutons[i].setAttribute('aria-selected', boutons[i].getAttribute('data-vue') === ongletActif ? 'true' : 'false');
     }
     if (nom === 'textes' && !$('form-textes').childNodes.length) { dessinerTextes(); }
+    if (nom === 'tarifs' && !$('form-tarifs').childNodes.length) { dessinerTarifs(); }
     if (nom === 'demandes') { dessinerDemandes(); }
     if (nom === 'reglages') { dessinerReglages(); }
     window.scrollTo(0, 0);
