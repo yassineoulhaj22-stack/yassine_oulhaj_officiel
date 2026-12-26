@@ -152,6 +152,10 @@ button { font: inherit; cursor: pointer; }
 .proj__vignette img { width: 100%; height: 100%; object-fit: cover; }
 .proj__corps { min-width: 0; }
 .proj__nom { font-weight: 700; font-size: 16px; }
+.proj__type {
+  display: inline-block; margin: 3px 0 2px;
+  font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--or);
+}
 .proj__role { color: var(--gris); font-size: 12.5px; }
 .proj__actions {
   grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px;

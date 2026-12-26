@@ -369,7 +369,15 @@ blockquote { margin: 0; }
 }
 .tuile__visuel img { width: 100%; height: auto; }
 .tuile__visuel--vide {
+  display: grid; place-items: center;
+  border-style: dashed;
   background-image: linear-gradient(140deg, var(--noir3), var(--noir2));
+}
+.tuile__visuel-lettre { font-size: 26px; font-weight: 700; color: var(--or); opacity: .7; }
+.tuile__icone--lettre {
+  display: grid; place-items: center;
+  border: 1px solid var(--trait-clair); border-radius: 7px;
+  font-size: 12px; font-weight: 700; color: var(--or);
 }
 .tuile:hover .tuile__visuel,
 .tuile:focus-visible .tuile__visuel {
@@ -751,4 +759,107 @@ html.intro-ouverte { overflow: hidden; }
   .suite h2 { margin-bottom: 0; }
   .suite p { margin: 0; }
   .pied { padding: 28px 0; }
+}
+
+/* ============================================================
+   ACCUEIL : le lanceur — une icône par application ou par site
+   ============================================================ */
+.lanceur { padding: 30px 0 44px; }
+.lanceur__tete { display: grid; gap: 18px; align-items: center; margin-bottom: 26px; }
+.lanceur__bloc { display: grid; gap: 6px; justify-items: start; }
+.lanceur__mono {
+  width: 54px; height: 54px; padding: 7px; margin-bottom: 6px;
+  border-radius: 16px; border: 1px solid var(--trait-clair);
+  background: var(--noir2);
+}
+.lanceur h1 { font-size: clamp(1.75rem, 7vw, 2.7rem); margin: 0; }
+.lanceur h1 .or { color: var(--or); }
+.lanceur__role {
+  margin: 0; font-size: 10.5px; letter-spacing: .13em;
+  text-transform: uppercase; color: var(--gris);
+}
+.lanceur__dit { margin: 6px 0 0; color: var(--sable); font-size: 14.5px; max-width: 42ch; }
+.lanceur__scene { display: none; }
+
+.grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; }
+.grille[hidden] { display: none; }
+.grille__tuile {
+  position: relative;
+  display: grid; justify-items: center; align-content: start; gap: 8px;
+  padding: 14px 8px 12px;
+  border: 1px solid var(--trait); border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0));
+  color: var(--papier); text-align: center;
+  transform-style: preserve-3d;
+  transform: perspective(800px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg));
+  transition: transform .5s var(--ease), border-color .3s, background .3s;
+}
+.grille__tuile:hover, .grille__tuile:focus-visible {
+  color: var(--papier);
+  border-color: var(--trait-clair);
+  background: linear-gradient(180deg, rgba(217, 178, 106, .10), rgba(255, 255, 255, 0));
+  transition: transform .1s linear, border-color .3s, background .3s;
+}
+.grille__tuile.presse { transform: perspective(800px) scale(.96) rotateX(2deg); }
+.grille__icone {
+  display: grid; place-items: center;
+  width: 58px; height: 58px; border-radius: 16px; overflow: hidden;
+  border: 1px solid var(--trait-clair); background: rgba(217, 178, 106, .07);
+  transform: translateZ(18px);
+  box-shadow: 0 10px 18px rgba(0, 0, 0, .45);
+}
+.grille__icone img { width: 100%; height: 100%; object-fit: cover; }
+.grille__icone--lettre span { font-size: 24px; font-weight: 700; color: var(--or); }
+.grille__nom {
+  font-size: 12.5px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+}
+.grille__type {
+  font-size: 8.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--gris);
+}
+.lanceur__chiffres {
+  margin: 22px 0 0; font-size: 10px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--gris);
+}
+.lanceur__chiffres[hidden] { display: none; }
+
+/* ----------  Page Projets : les groupes  ---------- */
+.groupe { margin-top: 34px; }
+.groupe:first-child { margin-top: 0; }
+.groupe__titre {
+  display: flex; align-items: baseline; gap: 10px;
+  font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--or); margin: 0 0 4px;
+}
+.groupe__n { font-size: 10px; letter-spacing: .1em; color: var(--gris); }
+.tuile__type {
+  display: block; margin-bottom: 2px;
+  font-size: 8.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--or);
+}
+.fiche__type {
+  margin: 0 0 6px; font-size: 9.5px; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--or);
+}
+
+/* ----------  Les pages intérieures  ---------- */
+.section h1 { font-size: clamp(1.9rem, 6.4vw, 3.1rem); margin-bottom: .35em; }
+.apropos__sous {
+  margin: -6px 0 20px; font-size: 10.5px; letter-spacing: .09em;
+  text-transform: uppercase; color: var(--or);
+}
+.apropos__corps p { color: var(--sable); max-width: 62ch; }
+
+@media (min-width: 900px) {
+  .lanceur { padding: 54px 0 68px; }
+  .lanceur__tete { grid-template-columns: 1fr 360px; gap: 30px; margin-bottom: 38px; }
+  .lanceur__scene { display: block; position: relative; width: 360px; height: 250px; }
+  .lanceur__scene .scene {
+    position: absolute; left: 50%; top: 0;
+    width: 560px; height: 560px; min-height: 0; margin: 0 0 0 -280px;
+    transform: scale(.44); transform-origin: 50% 0;
+  }
+  .grille { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 16px; }
+  .grille__icone { width: 68px; height: 68px; border-radius: 18px; }
+  .grille__nom { font-size: 13.5px; }
+  .lanceur__mono { width: 62px; height: 62px; }
 }
