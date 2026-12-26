@@ -18,7 +18,7 @@
    Ce qui protège la base, ce sont les règles Firestore.
    ============================================================ */
 window.FIREBASE_CONFIG = {
-  apiKey: "AIzaSyCZ-Ohje95zUIXvPKvUHZtD0U6vRSE3yLo",
+  apiKey: "AIzaSyCZ-Ohje95zUIXvPKvUHZtDOU6vRSE3yLo",
   authDomain: "portolio-d8910.firebaseapp.com",
   projectId: "portolio-d8910",
   storageBucket: "",

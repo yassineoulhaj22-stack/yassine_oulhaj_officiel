@@ -27,12 +27,16 @@ window.CONTENU = {
     nom: "yassine_oulhaj_officiel",
     titre: "Yassine Oulhaj",
     role: "UX/UI Designer Junior · Berrechid, Maroc",
-    accroche: "Je dessine et je construis des applications mobiles : l’interface, les écrans, puis l’application qui s’installe sur le téléphone. Chaque projet a sa page : la problématique, le dossier de conception, la vidéo et les écrans.",
+    accueilIntro: "Touche une icône pour ouvrir un dossier.",
 
     aproposTitre: "Je dessine l’écran, puis je construis l’application.",
+    aproposSousTitre: "Du bac à aujourd’hui : les études, les applications, la méthode.",
     apropos: [
-      "Je suis Yassine Oulhaj, designer UX/UI, basé à Berrechid. Je travaille sur des applications mobiles Android, de la recherche utilisateur jusqu’au fichier qui s’installe sur le téléphone : les entretiens, les personas, les parcours, les wireframes, la charte, le design system, puis le code.",
-      "Chaque projet de ce site suit la même méthode : sa problématique, son dossier de conception, ses écrans et son application. Vous pouvez ouvrir le dossier, lire le raisonnement et essayer l’application."
+      "Je m’appelle Yassine Oulhaj. Je vis à Berrechid, à une heure de Casablanca, et je suis designer UX/UI. Mon travail, c’est de prendre une idée encore floue — un vendeur de parfums qui travaille sur WhatsApp, une banque qui veut rassurer ses clients — et d’en faire une application qu’on comprend en la regardant.",
+      "Après le bac, je suis entré à CMC Rabat, en spécialité UX design. J’y suis en deuxième année. C’est là que j’ai appris à faire les choses dans l’ordre : la recherche d’abord, les entretiens, les personas, puis les parcours, les wireframes, la charte, le design system, et seulement à la fin les écrans en haute fidélité. Avant, je dessinais de jolis écrans sans toujours savoir pourquoi ils étaient comme ça.",
+      "Aujourd’hui, je dessine et je construis. Les applications de ce site, je les ai pensées, dessinées, puis codées : 3itterMaghribi pour les parfums, Nexa Bank pour les comptes et les virements, WardMaghribi pour les fleurs. Ce ne sont pas des maquettes posées dans un dossier : elles s’installent, elles s’ouvrent, elles fonctionnent.",
+      "Je travaille seul, avec une méthode de studio. Chaque projet commence par une question : qu’est-ce qui bloque, exactement ? Ensuite viennent la recherche, les personas, la carte d’empathie, les user stories, le scénario d’usage, un benchmark, une priorisation, un user flow, une arborescence, des wireframes, la charte, le design system et l’accessibilité. Le dossier de 55 pages de 3itterMaghribi, c’est ce chemin, écrit noir sur blanc, pas une décoration.",
+      "En mars 2027, je fais un stage. C’est pour ça que ce site existe : pour qu’un recruteur, un maître de stage ou un client puisse ouvrir un dossier, lire le raisonnement, voir les écrans et essayer l’application, sans que j’aie à tout réexpliquer au téléphone."
     ],
 
     projetsTitre: "Les projets",

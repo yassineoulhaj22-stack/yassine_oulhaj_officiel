@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact · yassine_oulhaj_officiel</title>
+<meta name="description" content="Écrire à Yassine Oulhaj, designer UX/UI : un formulaire, WhatsApp, l’e-mail et le numéro.">
+<meta name="theme-color" content="#0B0A08">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/favicon.png">
+<link rel="preload" href="fonts/satoshi-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plus-jakarta-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="contact">
+
+<a class="saut" href="#contenu">Aller au contenu</a>
+
+<header class="entete">
+  <div class="enveloppe entete__in">
+    <a class="marque" href="index.html">
+      <img class="marque__logo" src="img/logo-monogramme.png" alt="" width="36" height="36" decoding="async">
+      <span data-site="nom">yassine_oulhaj_officiel</span>
+    </a>
+    <nav class="nav" aria-label="Pages du site">
+      <a href="index.html">Accueil</a>
+      <a href="projets.html">Projets</a>
+      <a href="apropos.html">À propos</a>
+      <a href="contact.html" aria-current="page">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+
+  <section class="section">
+    <div class="enveloppe">
+      <div class="section__tete">
+        <p class="oeil">Contact</p>
+        <h1 data-site="contactTitre">Parlons de votre projet.</h1>
+        <p class="section__intro" data-site="contactIntro"></p>
+      </div>
+
+      <div class="contact2">
+        <div class="carte">
+          <form class="form" id="demande" novalidate>
+            <div class="champ">
+              <label for="nom">Votre nom</label>
+              <input type="text" id="nom" name="nom" autocomplete="name" required maxlength="120" placeholder="Nom et prénom">
+            </div>
+            <div class="champ">
+              <label for="telephone">Votre numéro</label>
+              <input type="tel" id="telephone" name="telephone" autocomplete="tel" inputmode="tel" required maxlength="30" placeholder="+212 6 12 34 56 78">
+            </div>
+            <div class="champ">
+              <label for="projet">Ce que vous voulez</label>
+              <textarea id="projet" name="projet" required maxlength="2000" placeholder="Une application de commande pour ma boutique, avec les produits, le panier et le suivi…"></textarea>
+            </div>
+            <div class="champ">
+              <label for="budget">Budget éventuel <span class="aide">facultatif</span></label>
+              <input type="text" id="budget" name="budget" maxlength="40" placeholder="Ex. 5 000 DH">
+            </div>
+
+            <div class="pot" aria-hidden="true">
+              <label for="societe">Société</label>
+              <input type="text" id="societe" name="societe" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="form__pied">
+              <button class="btn btn--primary" type="submit" id="envoyer">Envoyer la demande</button>
+              <p class="form__etat" id="etat" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+
+          <div class="envoi" id="envoi" hidden>
+            <h3 id="envoi-titre">Demande envoyée.</h3>
+            <p id="envoi-texte">Merci, c’est bien arrivé. Je vous réponds au numéro que vous avez laissé. Si vous voulez aller plus vite, écrivez-moi sur WhatsApp.</p>
+            <div class="envoi__actions">
+              <a class="btn btn--primary" href="https://wa.me/212642695329" target="_blank" rel="noopener" data-site-lien="whatsapp">Discuter avec Yassine</a>
+              <button class="btn btn--ghost" type="button" id="encore">Envoyer une autre demande</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact">
+          <div>
+            <h3>Directement</h3>
+            <dl class="contact__liste">
+              <div>
+                <dt>WhatsApp</dt>
+                <dd><a href="https://wa.me/212642695329" target="_blank" rel="noopener" data-site-lien="whatsapp" data-site="whatsappTexte">+212 642 695 329</a></dd>
+              </div>
+              <div>
+                <dt>E-mail</dt>
+                <dd><a href="mailto:yassineoulhaj22@gmail.com" data-site-mail="email" data-site="email">yassineoulhaj22@gmail.com</a></dd>
+              </div>
+              <div>
+                <dt>Localisation</dt>
+                <dd data-site="ville">Berrechid, Maroc</dd>
+              </div>
+            </dl>
+            <div class="contact__actions">
+              <a class="btn btn--primary" href="https://wa.me/212642695329" target="_blank" rel="noopener" data-site-lien="whatsapp">Écrire sur WhatsApp</a>
+            </div>
+          </div>
+          <div class="codes">
+            <div class="code">
+              <a class="code__lien" href="https://wa.me/212642695329" target="_blank" rel="noopener" aria-label="Ouvrir la conversation WhatsApp" data-site-lien="whatsapp">
+                <img src="img/qr-whatsapp.png" alt="QR code WhatsApp : wa.me/212642695329" width="148" height="148" loading="lazy" decoding="async">
+              </a>
+              <p class="code__label">WhatsApp</p>
+            </div>
+            <div class="code">
+              <a class="code__lien" href="mailto:yassineoulhaj22@gmail.com" aria-label="Écrire un e-mail" data-site-mail="email">
+                <img src="img/qr-email.png" alt="QR code e-mail" width="148" height="148" loading="lazy" decoding="async">
+              </a>
+              <p class="code__label">E-mail</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="pied">
+  <div class="enveloppe pied__in">
+    <span class="pied__nom" data-site="titre">Yassine Oulhaj</span>
+    <span class="pied__meta" data-site="pied">© 2026 · Berrechid, Maroc</span>
+  </div>
+</footer>
+
+<noscript>
+  <p class="enveloppe" style="padding:20px 22px;color:#A79E8B">Ce site a besoin de JavaScript pour envoyer le formulaire. Écrivez-moi sur WhatsApp : +212 642 695 329.</p>
+</noscript>
+
+<script src="firebase-config.js"></script>
+<script src="contenu.js"></script>
+<script src="js/scene3d.js"></script>
+<script src="js/site.js"></script>
+<script src="js/visites.js"></script>
+
+</body>
+</html>

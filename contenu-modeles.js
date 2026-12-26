@@ -17,6 +17,7 @@ window.CONTENU_MODELES = {
     /* ---------------------------------------------- 3itterMaghribi */
     {
       id: "3ittermaghribi",
+      type: "application",
       nom: "3itterMaghribi",
       role: "Parfumerie marocaine · application Android, version 1.9.18",
       tuileRole: "Parfumerie · Android",
@@ -64,6 +65,7 @@ window.CONTENU_MODELES = {
     /* --------------------------------------------------- Nexa Bank */
     {
       id: "nexa-bank",
+      type: "application",
       nom: "Nexa Bank",
       role: "Banque en ligne · application Android et version web",
       tuileRole: "Banque en ligne · Android et web",
@@ -110,6 +112,7 @@ window.CONTENU_MODELES = {
     /* ---------------------------------------------- WardMaghribi */
     {
       id: "wardmaghribi",
+      type: "application",
       nom: "WardMaghribi",
       role: "Fleuristes marocains · application Android, version 4.2.0",
       tuileRole: "Fleuriste · Android",

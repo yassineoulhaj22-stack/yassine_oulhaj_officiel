@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>yassine_oulhaj_officiel — Yassine Oulhaj</title>
-<meta name="description" content="Yassine Oulhaj, designer UX/UI. Des applications mobiles présentées avec leur problématique, leur dossier de conception, leur vidéo et leurs écrans.">
+<meta name="description" content="Yassine Oulhaj, designer UX/UI. Les applications et les sites qu'il a dessinés et construits, chacun avec son dossier.">
 <meta name="theme-color" content="#0B0A08">
 <meta name="color-scheme" content="dark">
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="yassine_oulhaj_officiel">
-<meta property="og:description" content="Yassine Oulhaj, designer UX/UI : applications mobiles, dossiers de conception et écrans.">
+<meta property="og:description" content="Yassine Oulhaj, designer UX/UI : applications mobiles, sites, dossiers de conception et écrans.">
 <meta property="og:locale" content="fr_FR">
 
 <link rel="icon" type="image/png" href="img/favicon.png">
@@ -20,7 +20,7 @@
 <link rel="preload" href="fonts/plus-jakarta-sans-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-page="accueil">
 
 <div class="intro" id="intro" hidden>
   <div class="intro__lueur" aria-hidden="true"></div>
@@ -64,179 +64,58 @@
       <img class="marque__logo" src="img/logo-monogramme.png" alt="" width="36" height="36" decoding="async">
       <span data-site="nom">yassine_oulhaj_officiel</span>
     </a>
-    <nav class="nav" aria-label="Sections du site">
-      <a href="index.html">Accueil</a>
-      <a href="index.html#projets">Projets</a>
-      <a href="index.html#apropos">À propos</a>
-      <a href="index.html#contact">Contact</a>
+    <nav class="nav" aria-label="Pages du site">
+      <a href="index.html" aria-current="page">Accueil</a>
+      <a href="projets.html">Projets</a>
+      <a href="apropos.html">À propos</a>
+      <a href="contact.html">Contact</a>
     </nav>
   </div>
 </header>
 
 <main id="contenu">
 
-  <!-- ─────────────  ACCUEIL  ───────────── -->
-  <section class="hero" id="accueil">
-    <div class="enveloppe hero__in">
-
-      <img class="hero__portrait" src="img/portrait.jpg" alt="Portrait de Yassine Oulhaj" width="1024" height="1024" decoding="async">
-
-      <div class="hero__bloc">
-        <h1 data-site="titre">Yassine Oulhaj</h1>
-        <p class="hero__qui" data-site="role">UX/UI Designer Junior · Berrechid, Maroc</p>
-        <p class="hero__accroche" data-site="accroche"></p>
-        <div class="hero__actions">
-          <a class="btn btn--primary" href="#projets">Voir les projets</a>
-          <a class="btn btn--ghost" href="#contact">Demander un projet</a>
-        </div>
-      </div>
-
-      <!-- Scène 3D : le monogramme, et l'écran du projet en volume -->
-      <div class="scene" id="scene" aria-hidden="true">
-        <div class="scene__lueur"></div>
-        <div class="scene__sol"></div>
-        <div class="scene__pile" id="scene-pile">
-          <div class="scene__orbite"></div>
-          <div class="scene__orbite scene__orbite--2"></div>
-          <div class="scene__mono">
-            <img src="img/logo-monogramme.png" alt="" width="300" height="300" decoding="async">
-          </div>
-          <div class="scene__tel" id="scene-tel" hidden>
-            <img class="scene__tel-ecran" id="scene-ecran" src="img/favicon.png" alt="" width="420" height="933" decoding="async">
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <div class="bandeau" id="bandeau" hidden>
-    <div class="enveloppe bandeau__in">
-      <div><b id="chiffre-projets">0</b><span>Projets</span></div>
-      <div><b id="chiffre-ecrans">0</b><span>Écrans</span></div>
-      <div><b id="chiffre-applis">0</b><span>Applications</span></div>
-    </div>
-  </div>
-
-  <!-- ─────────────  PROJETS  ───────────── -->
-  <section class="section" id="projets">
+  <!-- ─────────────  ACCUEIL : les icônes  ───────────── -->
+  <section class="lanceur">
     <div class="enveloppe">
-      <div class="section__tete">
-        <p class="oeil">Projets</p>
-        <h2 data-site="projetsTitre">Les projets</h2>
-        <p class="section__intro" data-site="projetsIntro"></p>
-      </div>
-      <div class="tuiles" id="tuiles"></div>
-      <div class="vide" id="projets-vide" hidden>
-        <p class="vide__titre">Aucun projet en ligne pour l’instant.</p>
-        <p class="vide__texte">Les dossiers arrivent : chacun aura sa page, avec sa problématique, son dossier, sa vidéo et ses écrans.</p>
-      </div>
-    </div>
-  </section>
 
-  <!-- ─────────────  À PROPOS  ───────────── -->
-  <section class="section" id="apropos">
-    <div class="enveloppe">
-      <div class="apropos">
-        <div class="apropos__texte">
-          <p class="oeil">À propos</p>
-          <h2 data-site="aproposTitre">Je dessine l’écran, puis je construis l’application.</h2>
-          <div data-site-liste="apropos"></div>
-        </div>
-        <div class="apropos__marque">
-          <img src="img/logo.png" alt="Logo Design by Yassine : le monogramme Y dans un cercle, or sur fond sombre." width="900" height="600" loading="lazy" decoding="async">
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ─────────────  CONTACT  ───────────── -->
-  <section class="section" id="contact">
-    <div class="enveloppe">
-      <div class="section__tete">
-        <p class="oeil">Contact</p>
-        <h2 data-site="contactTitre">Parlons de votre projet.</h2>
-        <p class="section__intro" data-site="contactIntro"></p>
-      </div>
-
-      <div class="contact2">
-        <div class="carte">
-          <form class="form" id="demande" novalidate>
-            <div class="champ">
-              <label for="nom">Votre nom</label>
-              <input type="text" id="nom" name="nom" autocomplete="name" required maxlength="120" placeholder="Nom et prénom">
-            </div>
-            <div class="champ">
-              <label for="telephone">Votre numéro</label>
-              <input type="tel" id="telephone" name="telephone" autocomplete="tel" inputmode="tel" required maxlength="30" placeholder="+212 6 12 34 56 78">
-            </div>
-            <div class="champ">
-              <label for="projet">Ce que vous voulez</label>
-              <textarea id="projet" name="projet" required maxlength="2000" placeholder="Une application de commande pour ma boutique, avec les produits, le panier et le suivi…"></textarea>
-            </div>
-            <div class="champ">
-              <label for="budget">Budget éventuel <span class="aide">facultatif</span></label>
-              <input type="text" id="budget" name="budget" maxlength="40" placeholder="Ex. 5 000 DH">
-            </div>
-
-            <div class="pot" aria-hidden="true">
-              <label for="societe">Société</label>
-              <input type="text" id="societe" name="societe" tabindex="-1" autocomplete="off">
-            </div>
-
-            <div class="form__pied">
-              <button class="btn btn--primary" type="submit" id="envoyer">Envoyer la demande</button>
-              <p class="form__etat" id="etat" role="status" aria-live="polite"></p>
-            </div>
-          </form>
-
-          <div class="envoi" id="envoi" hidden>
-            <h3 id="envoi-titre">Demande envoyée.</h3>
-            <p id="envoi-texte">Merci, c’est bien arrivé. Je vous réponds au numéro que vous avez laissé. Si vous voulez aller plus vite, écrivez-moi sur WhatsApp.</p>
-            <div class="envoi__actions">
-              <a class="btn btn--primary" href="https://wa.me/212642695329" target="_blank" rel="noopener" data-site-lien="whatsapp">Discuter avec Yassine</a>
-              <button class="btn btn--ghost" type="button" id="encore">Envoyer une autre demande</button>
-            </div>
-          </div>
+      <div class="lanceur__tete">
+        <div class="lanceur__bloc">
+          <img class="lanceur__mono" src="img/logo-monogramme.png" alt="" width="54" height="54" decoding="async">
+          <h1 data-site="titre">Yassine Oulhaj</h1>
+          <p class="lanceur__role" data-site="role">UX/UI Designer Junior · Berrechid, Maroc</p>
+          <p class="lanceur__dit" data-site="accueilIntro">Touche une icône pour ouvrir un dossier.</p>
         </div>
 
-        <div class="contact">
-          <div>
-            <h3>Directement</h3>
-            <dl class="contact__liste">
-              <div>
-                <dt>WhatsApp</dt>
-                <dd><a href="https://wa.me/212642695329" target="_blank" rel="noopener" data-site-lien="whatsapp" data-site="whatsappTexte">+212 642 695 329</a></dd>
+        <!-- La scène 3D reste ici, en petit : elle ne prend aucune place
+             sur le téléphone, et s'arrête toute seule si l'appareil suit mal. -->
+        <div class="lanceur__scene">
+          <div class="scene" id="scene" aria-hidden="true">
+            <div class="scene__lueur"></div>
+            <div class="scene__sol"></div>
+            <div class="scene__pile" id="scene-pile">
+              <div class="scene__orbite"></div>
+              <div class="scene__orbite scene__orbite--2"></div>
+              <div class="scene__mono">
+                <img src="img/logo-monogramme.png" alt="" width="300" height="300" decoding="async">
               </div>
-              <div>
-                <dt>E-mail</dt>
-                <dd><a href="mailto:yassineoulhaj22@gmail.com" data-site-mail="email" data-site="email">yassineoulhaj22@gmail.com</a></dd>
+              <div class="scene__tel" id="scene-tel" hidden>
+                <img class="scene__tel-ecran" id="scene-ecran" src="img/favicon.png" alt="" width="420" height="933" decoding="async">
               </div>
-              <div>
-                <dt>Localisation</dt>
-                <dd data-site="ville">Berrechid, Maroc</dd>
-              </div>
-            </dl>
-            <div class="contact__actions">
-              <a class="btn btn--primary" href="https://wa.me/212642695329" target="_blank" rel="noopener" data-site-lien="whatsapp">Écrire sur WhatsApp</a>
-            </div>
-          </div>
-          <div class="codes">
-            <div class="code">
-              <a class="code__lien" href="https://wa.me/212642695329" target="_blank" rel="noopener" aria-label="Ouvrir la conversation WhatsApp" data-site-lien="whatsapp">
-                <img src="img/qr-whatsapp.png" alt="QR code WhatsApp : wa.me/212642695329" width="148" height="148" loading="lazy" decoding="async">
-              </a>
-              <p class="code__label">WhatsApp</p>
-            </div>
-            <div class="code">
-              <a class="code__lien" href="mailto:yassineoulhaj22@gmail.com" aria-label="Écrire un e-mail" data-site-mail="email">
-                <img src="img/qr-email.png" alt="QR code e-mail" width="148" height="148" loading="lazy" decoding="async">
-              </a>
-              <p class="code__label">E-mail</p>
             </div>
           </div>
         </div>
       </div>
+
+      <div class="grille" id="grille"></div>
+
+      <div class="vide" id="grille-vide" hidden>
+        <p class="vide__titre">Aucune icône pour l’instant.</p>
+        <p class="vide__texte">Les dossiers arrivent : chaque application aura son icône ici, et sa page avec sa problématique, son dossier, sa vidéo et ses écrans.</p>
+      </div>
+
+      <p class="lanceur__chiffres" id="bandeau" hidden></p>
+
     </div>
   </section>
 
@@ -250,7 +129,7 @@
 </footer>
 
 <noscript>
-  <p class="enveloppe" style="padding:20px 22px;color:#A79E8B">Ce site a besoin de JavaScript pour afficher les projets. Écrivez-moi sur WhatsApp : +212 642 695 329.</p>
+  <p class="enveloppe" style="padding:20px 22px;color:#A79E8B">Ce site a besoin de JavaScript pour afficher les dossiers. Écrivez-moi sur WhatsApp : +212 642 695 329.</p>
 </noscript>
 
 <script src="firebase-config.js"></script>

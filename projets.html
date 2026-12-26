@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projets · yassine_oulhaj_officiel</title>
+<meta name="description" content="Les applications et les sites de Yassine Oulhaj, designer UX/UI, chacun avec son dossier de conception, sa vidéo et ses écrans.">
+<meta name="theme-color" content="#0B0A08">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/favicon.png">
+<link rel="preload" href="fonts/satoshi-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plus-jakarta-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="projets">
+
+<a class="saut" href="#contenu">Aller au contenu</a>
+
+<header class="entete">
+  <div class="enveloppe entete__in">
+    <a class="marque" href="index.html">
+      <img class="marque__logo" src="img/logo-monogramme.png" alt="" width="36" height="36" decoding="async">
+      <span data-site="nom">yassine_oulhaj_officiel</span>
+    </a>
+    <nav class="nav" aria-label="Pages du site">
+      <a href="index.html">Accueil</a>
+      <a href="projets.html" aria-current="page">Projets</a>
+      <a href="apropos.html">À propos</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+
+  <section class="section">
+    <div class="enveloppe">
+      <div class="section__tete">
+        <p class="oeil">Projets</p>
+        <h1 data-site="projetsTitre">Les projets</h1>
+        <p class="section__intro" data-site="projetsIntro"></p>
+      </div>
+
+      <div id="groupes"></div>
+
+      <div class="vide" id="projets-vide" hidden>
+        <p class="vide__titre">Aucun projet en ligne pour l’instant.</p>
+        <p class="vide__texte">Les dossiers arrivent : chacun aura sa page, avec sa problématique, son dossier, sa vidéo et ses écrans.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="pied">
+  <div class="enveloppe pied__in">
+    <span class="pied__nom" data-site="titre">Yassine Oulhaj</span>
+    <span class="pied__meta" data-site="pied">© 2026 · Berrechid, Maroc</span>
+  </div>
+</footer>
+
+<noscript>
+  <p class="enveloppe" style="padding:20px 22px;color:#A79E8B">Ce site a besoin de JavaScript pour afficher les dossiers. Écrivez-moi sur WhatsApp : +212 642 695 329.</p>
+</noscript>
+
+<script src="firebase-config.js"></script>
+<script src="contenu.js"></script>
+<script src="js/scene3d.js"></script>
+<script src="js/site.js"></script>
+<script src="js/visites.js"></script>
+
+</body>
+</html>
