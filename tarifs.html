@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tarifs · yassine_oulhaj_officiel</title>
+<meta name="description" content="Les tarifs de Yassine Oulhaj, designer UX/UI : logo, maquettes, site web, application Android, vidéo. Deux formules, et la comparaison avec les prix du marché au Maroc.">
+<meta name="theme-color" content="#0B0A08">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/favicon.png">
+<link rel="preload" href="fonts/satoshi-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plus-jakarta-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="tarifs">
+
+<a class="saut" href="#contenu">Aller au contenu</a>
+
+<header class="entete">
+  <div class="enveloppe entete__in">
+    <a class="marque" href="index.html">
+      <img class="marque__logo" src="img/logo-monogramme.png" alt="" width="36" height="36" decoding="async">
+      <span data-site="nom">yassine_oulhaj_officiel</span>
+    </a>
+    <nav class="nav" aria-label="Pages du site">
+      <a href="index.html">Accueil</a>
+      <a href="projets.html">Projets</a>
+      <a href="tarifs.html" aria-current="page">Tarifs</a>
+      <a href="apropos.html">À propos</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+
+  <section class="section">
+    <div class="enveloppe">
+      <div class="section__tete">
+        <p class="oeil">Tarifs</p>
+        <h1 data-tarifs="titre">Ce que je fais, et combien ça coûte.</h1>
+        <p class="section__intro" data-tarifs="intro"></p>
+      </div>
+
+      <div class="tarifs__bloc">
+        <h2 class="groupe__titre" data-tarifs="uniteTitre">À l’unité</h2>
+        <ul class="prestations" id="tarifs-prestations"></ul>
+      </div>
+
+      <div class="tarifs__bloc">
+        <h2 class="groupe__titre" data-tarifs="packsTitre">Deux formules</h2>
+        <p class="tarifs__dit" data-tarifs="packsIntro"></p>
+        <div class="packs" id="tarifs-packs"></div>
+        <p class="tarifs__note" data-tarifs="packsNote"></p>
+      </div>
+
+      <div class="tarifs__bloc">
+        <h2 class="groupe__titre" data-tarifs="marcheTitre">Le marché, à côté</h2>
+        <p class="tarifs__dit" data-tarifs="marcheIntro"></p>
+        <div class="marche-cadre" id="tarifs-marche"></div>
+        <p class="tarifs__note" data-tarifs="marcheNote"></p>
+      </div>
+
+      <div class="tarifs__bloc">
+        <div class="pourquoi">
+          <h2 data-tarifs="pourquoiTitre">Pourquoi je suis moins cher</h2>
+          <p data-tarifs="pourquoi"></p>
+        </div>
+      </div>
+
+      <div class="suite">
+        <div class="suite__texte">
+          <h2 data-tarifs="ctaTitre">Un projet, ou juste une question sur un prix ?</h2>
+          <p data-tarifs="ctaTexte"></p>
+        </div>
+        <div class="suite__actions">
+          <a class="btn btn--primary" href="contact.html" data-tarifs="ctaBouton">Demander un devis</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="pied">
+  <div class="enveloppe pied__in">
+    <span class="pied__nom" data-site="titre">Yassine Oulhaj</span>
+    <span class="pied__meta" data-site="pied">© 2026 · Berrechid, Maroc</span>
+  </div>
+</footer>
+
+<noscript>
+  <p class="enveloppe" style="padding:20px 22px;color:#A79E8B">Les tarifs s’affichent avec JavaScript. Écrivez-moi sur WhatsApp : +212 642 695 329, je vous réponds avec un prix.</p>
+</noscript>
+
+<script src="firebase-config.js"></script>
+<script src="contenu.js"></script>
+<script src="js/scene3d.js"></script>
+<script src="js/site.js"></script>
+<script src="js/visites.js"></script>
+
+</body>
+</html>

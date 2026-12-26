@@ -30,6 +30,8 @@ window.CONTENU_MODELES = {
 
       blocs: [],
 
+      apk: { url: "", texte: "" },
+
       lien: {
         url: "https://yassineoulhaj22-stack.github.io/3itter-page/app.html",
         texte: "Essayer l’application"
@@ -77,6 +79,8 @@ window.CONTENU_MODELES = {
       intro: "Une application bancaire complète : ouverture par un code à quatre chiffres ou l’empreinte, solde et carte au même endroit, virements, paiement de factures, recharge téléphonique, plafonds et gel de carte, reçus téléchargeables et RIB marocain à 24 chiffres. Les sommes sensibles se masquent d’un geste. La version web reprend l’application telle quelle, en arabe et en anglais.",
 
       blocs: [],
+
+      apk: { url: "", texte: "" },
 
       lien: {
         url: "https://yassineoulhaj22-stack.github.io/nexa-banking/",
@@ -129,6 +133,8 @@ window.CONTENU_MODELES = {
         texte: "Bientôt en ligne",
         note: "L’application n’est pas encore publiée : le lien pour l’essayer sera ajouté ici dès sa mise en ligne."
       },
+
+      apk: { url: "", texte: "" },
 
       pdf: {
         fichier: "wardmaghribi/dossier.pdf",

@@ -50,6 +50,126 @@ window.CONTENU = {
     ville: "Berrechid, Maroc",
     pied: "© 2026 · Berrechid, Maroc",
 
+    /* La page Tarifs. Tout se modifie dans l’administration, onglet Tarifs. */
+    tarifs: {
+      titre: "Ce que je fais, et combien ça coûte.",
+      intro: "Des prix affichés, pas de devis à rallonge : vous voyez ce que vous achetez et ce que ça coûte. Le code et les fichiers sources vous appartiennent, et vous pouvez tout reprendre avec quelqu’un d’autre si vous le voulez.",
+
+      uniteTitre: "À l’unité",
+      prestations: [
+        {
+          nom: "Identité visuelle et logo",
+          texte: "Le symbole, le nom, les déclinaisons en noir, blanc et couleur, les fichiers sources et une mini-charte de 10 pages.",
+          prix: "1 200 DH"
+        },
+        {
+          nom: "Maquettes UX/UI",
+          texte: "La recherche, le parcours, les wireframes, puis les écrans en haute fidélité et le prototype cliquable, avec le design system.",
+          prix: "2 500 DH"
+        },
+        {
+          nom: "Site web",
+          texte: "Un site vitrine jusqu’à 5 pages : responsive, rapide, accessible, mis en ligne. Sans abonnement et sans constructeur imposé.",
+          prix: "2 900 DH"
+        },
+        {
+          nom: "Application Android",
+          texte: "L’application en APK, installable sans Play Store, avec ses écrans, sa base de données et son administration quand il en faut une.",
+          prix: "5 500 DH"
+        },
+        {
+          nom: "Vidéo publicitaire",
+          texte: "30 secondes en motion design, en 16:9 pour le web et en 9:16 pour le téléphone, avec la voix et les sous-titres.",
+          prix: "1 500 DH"
+        },
+        {
+          nom: "Dossier de conception",
+          texte: "Le raisonnement écrit : recherche, personas, parcours, wireframes, charte, accessibilité. Le document qu’on montre à un jury ou à un client.",
+          prix: "900 DH"
+        }
+      ],
+
+      packsTitre: "Deux formules",
+      packsIntro: "Les mêmes étapes, regroupées. Chaque pack coûte moins cher que ses prestations prises séparément.",
+      packs: [
+        {
+          nom: "Pack étudiant / stagiaire",
+          pour: "Pour un étudiant ou un jeune qui se lance : budget serré, l’essentiel pour exister en ligne et se présenter.",
+          contient: [
+            "Logo et identité simple, avec les fichiers sources",
+            "Une page web personnelle, responsive",
+            "Mise en ligne et QR code",
+            "Deux allers-retours de correction"
+          ],
+          prix: "2 500 DH",
+          delai: "10 jours",
+          note: "",
+          phare: false
+        },
+        {
+          nom: "Pack standard",
+          pour: "Pour un commerçant ou une petite entreprise : la formule complète, du logo à la vidéo.",
+          contient: [
+            "Identité visuelle complète et mini-charte",
+            "Maquettes UX/UI des écrans clés",
+            "Site vitrine jusqu’à 5 pages, mis en ligne",
+            "Vidéo publicitaire de 30 secondes, 16:9 et 9:16",
+            "Dossier de conception",
+            "Application Android en option, +5 500 DH"
+          ],
+          prix: "7 900 DH",
+          delai: "3 semaines",
+          note: "Pris séparément, les mêmes prestations font 9 000 DH.",
+          phare: true
+        }
+      ],
+      packsNote: "Les prix sont en dirhams. Le nom de domaine et un éventuel hébergement payant restent à votre nom et à vos frais.",
+
+      marcheTitre: "Le marché, à côté",
+      marcheIntro: "Ce que facturent les agences et les freelances marocains, et mon prix pour la même chose.",
+      marcheEntetes: ["Prestation", "Agence au Maroc", "Freelance installé", "Moi"],
+      marche: [
+        {
+          poste: "Logo et identité visuelle",
+          agence: "2 890 – 4 500 DH",
+          freelance: "890 – 1 490 DH",
+          moi: "1 200 DH"
+        },
+        {
+          poste: "Maquettes UX/UI d’une application",
+          agence: "6 000 – 18 000 DH",
+          freelance: "dès 4 000 DH",
+          moi: "2 500 DH"
+        },
+        {
+          poste: "Site vitrine, 5 pages",
+          agence: "6 000 – 25 000 DH",
+          freelance: "2 000 – 5 000 DH",
+          moi: "2 900 DH"
+        },
+        {
+          poste: "Application mobile, première version",
+          agence: "10 000 – 250 000 DH",
+          freelance: "sur devis",
+          moi: "5 500 DH"
+        },
+        {
+          poste: "Vidéo publicitaire, 30 secondes",
+          agence: "15 000 – 50 000 DH",
+          freelance: "3 000 – 8 000 DH",
+          moi: "1 500 DH"
+        }
+      ],
+      marcheNote: "Fourchettes relevées en décembre 2026 sur les grilles tarifaires que publient des agences, des studios et des freelances marocains. Ce sont des repères, pas des devis : chaque projet a son périmètre, et c’est le périmètre qui fait le prix.",
+
+      pourquoiTitre: "Pourquoi je suis moins cher",
+      pourquoi: "Je suis en deuxième année à CMC Rabat, en spécialité UX design, et je construis mon portfolio. Je facture donc au prix d’un jeune designer, pas d’une agence : pas de bureau, pas de commercial, pas de chef de projet entre vous et moi. Ce que vous payez moins cher, c’est l’ancienneté, pas le travail : les mêmes étapes, le même dossier, le même code, et c’est moi qui réponds. En échange, je demande deux choses : un périmètre clair au départ, et le droit de montrer le projet dans mon portfolio une fois qu’il est en ligne.",
+
+      ctaTitre: "Un projet, ou juste une question sur un prix ?",
+      ctaTexte: "Dites-moi ce que vous voulez faire. Je réponds avec un prix et un délai, ou je dis franchement que ce n’est pas pour moi.",
+      ctaBouton: "Demander un devis"
+    },
+
     /* Page d'entrée, avant le site (une fois par visite). */
     introMot: "Bienvenue",
     introSousTitre: "Je dessine et je construis des applications mobiles. Voici mes projets, leurs dossiers et leurs écrans.",
