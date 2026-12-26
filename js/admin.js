@@ -500,6 +500,7 @@
 
       var corps = el('div', 'proj__corps');
       corps.appendChild(el('div', 'proj__nom', txt(p.nom) || 'Dossier sans nom'));
+      corps.appendChild(el('div', 'proj__type', p.type === 'site' ? 'Site' : 'Application'));
       corps.appendChild(el('div', 'proj__role', txt(p.tuileRole) || txt(p.role) || ''));
       g.appendChild(corps);
 
@@ -560,6 +561,7 @@
     var n = liste(etat.contenu.projets).length + 1;
     var p = {
       id: 'dossier-' + Date.now().toString(36),
+      type: 'application',
       nom: 'Nouveau dossier',
       role: '',
       tuileRole: '',
@@ -602,6 +604,11 @@
 
     /* --- identité --- */
     sec = bloc(f, 'Identité', ouverte('Identité') || !rouvrir);
+    champ(sec, 'Type de dossier', p.type || 'application', function (v) { p.type = v; }, {
+      type: 'select',
+      options: [{ valeur: 'application', texte: 'Application' }, { valeur: 'site', texte: 'Site' }],
+      aide: 'L’accueil montre les icônes des deux. La page Projets range les applications d’un côté, les sites de l’autre.'
+    });
     champ(sec, 'Nom du dossier', p.nom, function (v) {
       p.nom = v;
       $('titre-projet').textContent = v || 'Dossier';
@@ -734,7 +741,8 @@
     champ(sec, 'Nom du site (en haut de page)', S.nom, function (v) { S.nom = v; });
     champ(sec, 'Nom affiché en grand', S.titre, function (v) { S.titre = v; });
     champ(sec, 'Rôle, sous le nom', S.role, function (v) { S.role = v; });
-    champ(sec, 'Accroche', S.accroche, function (v) { S.accroche = v; }, { type: 'textarea', rows: 4 });
+    champ(sec, 'Ligne sous le nom, sur l’accueil', S.accueilIntro, function (v) { S.accueilIntro = v; },
+      { placeholder: 'Touche une icône pour ouvrir un dossier.' });
 
     sec = bloc(f, 'La page d’entrée');
     champ(sec, 'Mot de bienvenue', S.introMot, function (v) { S.introMot = v; }, { placeholder: 'Bienvenue' });
@@ -748,12 +756,14 @@
     sec = bloc(f, 'La section des projets');
     champ(sec, 'Titre de la section', S.projetsTitre, function (v) { S.projetsTitre = v; });
     champ(sec, 'Texte sous le titre', S.projetsIntro, function (v) { S.projetsIntro = v; }, { type: 'textarea', rows: 3 });
-    var chk = champ(sec, 'Afficher les trois chiffres sous l’accueil', S.montrerChiffres !== false,
+    var chk = champ(sec, 'Afficher la ligne des chiffres sous les icônes', S.montrerChiffres !== false,
       function (v) { S.montrerChiffres = !!v; }, { type: 'checkbox' });
     chk.parentNode.querySelector('label').style.textTransform = 'none';
 
     sec = bloc(f, 'À propos');
     champ(sec, 'Titre', S.aproposTitre, function (v) { S.aproposTitre = v; });
+    champ(sec, 'Sous-titre', S.aproposSousTitre, function (v) { S.aproposSousTitre = v; },
+      { placeholder: 'Du bac à aujourd’hui : les études, les applications, la méthode.' });
     var paras = liste(S.apropos);
     paras.forEach(function (t, i) {
       var it = el('div', 'item');

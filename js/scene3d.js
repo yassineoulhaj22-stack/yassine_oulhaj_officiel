@@ -113,7 +113,7 @@ window.SCENE3D = (function () {
   }
 
   function brancherTuiles() {
-    var noeuds = document.querySelectorAll('.tuile');
+    var noeuds = document.querySelectorAll('.tuile, .grille__tuile');
     tuiles = [];
     for (var i = 0; i < noeuds.length; i++) {
       (function (n) {
