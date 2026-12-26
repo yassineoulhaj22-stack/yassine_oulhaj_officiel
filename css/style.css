@@ -975,3 +975,20 @@ html.intro-ouverte { overflow: hidden; }
   .marche td:first-child::before { display: none; }
   .marche td:last-child { text-align: left; }
 }
+
+/* la grille de prix envoyée depuis l’administration (PDF ou images) */
+.grille-prix { display: grid; gap: 18px; margin-top: 16px; }
+.grille-prix__item {
+  margin: 0; border: 1px solid var(--trait); border-radius: var(--rayon);
+  overflow: hidden; background: var(--noir2);
+}
+.grille-prix__page { display: block; background: var(--noir3); }
+.grille-prix__page + .grille-prix__page { border-top: 1px solid var(--trait); }
+.grille-prix__page img { width: 100%; height: auto; display: block; }
+.grille-prix__legende {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px; border-top: 1px solid var(--trait);
+  font-size: 12.5px; color: var(--gris);
+}
+.grille-prix__pdf { padding: 9px 16px; font-size: 12.5px; }
