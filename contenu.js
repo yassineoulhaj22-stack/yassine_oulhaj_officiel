@@ -167,7 +167,14 @@ window.CONTENU = {
 
       ctaTitre: "Un projet, ou juste une question sur un prix ?",
       ctaTexte: "Dites-moi ce que vous voulez faire. Je réponds avec un prix et un délai, ou je dis franchement que ce n’est pas pour moi.",
-      ctaBouton: "Demander un devis"
+      ctaBouton: "Demander un devis",
+
+      /* La grille de prix envoyée depuis l'administration (un PDF ou des
+         images). Chaque fichier : { url, type: "pdf" | "image", pages,
+         legende, livrable }. */
+      grilleTitre: "La grille, en images",
+      grilleNote: "La même grille que dans le dossier, à consulter ou à enregistrer.",
+      grilleFichiers: []
     },
 
     /* Page d'entrée, avant le site (une fois par visite). */
