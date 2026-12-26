@@ -1,0 +1,48 @@
+rules_version = '2';
+
+/* ============================================================
+   Règles Firestore — yassine_oulhaj_officiel
+   ------------------------------------------------------------
+   - le contenu du site est lisible par tout le monde ;
+   - seul un utilisateur connecté (toi) peut le modifier ;
+   - le formulaire de contact peut créer une demande sans compte ;
+   - les demandes et les visites ne se lisent que connecté.
+
+   À coller dans : Console Firebase > Firestore Database > Règles,
+   puis « Publier ».
+   ============================================================ */
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /* Le contenu du site : un seul document, contenu/site */
+    match /contenu/{document} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    /* Les demandes envoyées depuis le formulaire de contact */
+    match /demandes/{document} {
+      allow create: if
+        request.resource.data.keys().hasAll(['nom', 'telephone', 'projet', 'creeLe']) &&
+        request.resource.data.nom is string &&
+        request.resource.data.nom.size() < 200 &&
+        request.resource.data.telephone is string &&
+        request.resource.data.telephone.size() < 40 &&
+        request.resource.data.projet is string &&
+        request.resource.data.projet.size() < 3000;
+      allow read, update, delete: if request.auth != null;
+    }
+
+    /* Le compteur de visites */
+    match /visites/{document} {
+      allow create: if true;
+      allow read, delete: if request.auth != null;
+    }
+
+    /* Tout le reste est fermé */
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
