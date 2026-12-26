@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yassine_oulhaj_officiel_designer_ux/ui — Yassine Oulhaj</title>
+<meta name="description" content="Yassine Oulhaj, designer UX/UI. Trois applications mobiles présentées avec leur problématique, leur dossier de conception, leur vidéo et leurs écrans : Nexa Bank, 3itterMaghribi et WardMaghribi.">
+<meta name="theme-color" content="#0B0A08">
+<meta name="color-scheme" content="dark">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="yassine_oulhaj_officiel_designer_ux/ui">
+<meta property="og:description" content="Yassine Oulhaj, designer UX/UI. Trois applications mobiles : Nexa Bank, 3itterMaghribi et WardMaghribi.">
+<meta property="og:locale" content="fr_FR">
+
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/favicon.png">
+
+<link rel="preload" href="assets/fonts/satoshi-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/plus-jakarta-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<a class="saut" href="#contenu">Aller au contenu</a>
+
+<header class="entete">
+  <div class="enveloppe entete__in">
+    <a class="marque" href="index.html">
+      <img class="marque__logo" src="assets/img/logo-monogramme.png" alt="" width="36" height="36" decoding="async">
+      <span data-site="nom">yassine_oulhaj_officiel_designer_ux/ui</span>
+    </a>
+    <nav class="nav" aria-label="Sections du site">
+      <a href="index.html">Accueil</a>
+      <a href="index.html#projets">Projets</a>
+      <a href="index.html#apropos">À propos</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+
+  <!-- ─────────────  ACCUEIL  ───────────── -->
+  <section class="hero" id="accueil">
+    <div class="enveloppe hero__in">
+      <div>
+        <h1 data-site="titre">Yassine Oulhaj</h1>
+        <p class="hero__qui" data-site="role">UX/UI Designer Junior · Berrechid, Maroc</p>
+        <p class="hero__texte" data-site="accroche"></p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="#projets">Voir les projets</a>
+          <a class="btn btn--ghost" href="#contact">Demander un projet</a>
+        </div>
+      </div>
+      <img class="hero__portrait" src="assets/img/portrait.jpg" alt="Portrait de Yassine Oulhaj" width="1024" height="1024" decoding="async">
+      <img class="hero__ecran" src="projets/3ittermaghribi/ecrans-hd/01.webp" alt="Écran d’accueil de l’application 3itterMaghribi : recherche de parfums par famille." width="420" height="933" decoding="async">
+    </div>
+  </section>
+
+  <div class="bandeau">
+    <div class="enveloppe bandeau__in">
+      <div><b>03</b><span>Projets</span></div>
+      <div><b>114</b><span>Pages de dossier</span></div>
+      <div><b>03</b><span>Applications</span></div>
+    </div>
+  </div>
+
+  <!-- ─────────────  PROJETS  ───────────── -->
+  <section class="section" id="projets">
+    <div class="enveloppe">
+      <div class="section__tete">
+        <p class="oeil">Projets</p>
+        <h2>Trois applications, trois univers.</h2>
+        <p class="section__intro">Ouvrez un projet : il commence par sa problématique, puis vient le dossier, la vidéo, les écrans et le logo.</p>
+      </div>
+      <div class="tuiles" id="tuiles"></div>
+    </div>
+  </section>
+
+  <!-- ─────────────  À PROPOS  ───────────── -->
+  <section class="section" id="apropos">
+    <div class="enveloppe">
+      <div class="apropos">
+        <div class="apropos__texte">
+          <p class="oeil">À propos</p>
+          <h2 data-site="aproposTitre">Je dessine l’écran, puis je construis l’application.</h2>
+          <div data-site-liste="apropos"></div>
+        </div>
+        <div class="apropos__marque">
+          <img src="assets/img/logo.png" alt="Logo Design by Yassine : le monogramme Y dans un cercle, or sur fond sombre." width="900" height="600" loading="lazy" decoding="async">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────  CONTACT  ───────────── -->
+  <section class="section" id="contact">
+    <div class="enveloppe">
+      <div class="section__tete">
+        <p class="oeil">Contact</p>
+        <h2 data-site="contactTitre">Parlons de votre projet.</h2>
+        <p class="section__intro" data-site="contactIntro"></p>
+      </div>
+
+      <div class="contact2">
+        <div class="carte">
+          <form class="form" id="demande" novalidate>
+            <div class="champ">
+              <label for="nom">Votre nom</label>
+              <input type="text" id="nom" name="nom" autocomplete="name" required maxlength="120" placeholder="Nom et prénom">
+            </div>
+            <div class="champ">
+              <label for="telephone">Votre numéro</label>
+              <input type="tel" id="telephone" name="telephone" autocomplete="tel" inputmode="tel" required maxlength="30" placeholder="+212 6 12 34 56 78">
+            </div>
+            <div class="champ">
+              <label for="projet">Ce que vous voulez</label>
+              <textarea id="projet" name="projet" required maxlength="2000" placeholder="Une application de commande pour ma boutique, avec les produits, le panier et le suivi…"></textarea>
+            </div>
+            <div class="champ">
+              <label for="budget">Budget éventuel <span class="aide">facultatif</span></label>
+              <input type="text" id="budget" name="budget" maxlength="40" placeholder="Ex. 5 000 DH">
+            </div>
+
+            <div class="pot" aria-hidden="true">
+              <label for="societe">Société</label>
+              <input type="text" id="societe" name="societe" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="form__pied">
+              <button class="btn btn--primary" type="submit" id="envoyer">Envoyer la demande</button>
+              <p class="form__etat" id="etat" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+
+          <div class="envoi" id="envoi" hidden>
+            <h3>Demande envoyée.</h3>
+            <p>Merci, c’est bien arrivé. Je vous réponds au numéro que vous avez laissé. Si vous voulez aller plus vite, écrivez-moi sur WhatsApp.</p>
+            <div class="envoi__actions">
+              <a class="btn btn--primary" href="https://wa.me/212642695329" target="_blank" rel="noopener">Discuter avec Yassine</a>
+              <button class="btn btn--ghost" type="button" id="encore">Envoyer une autre demande</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact">
+          <div>
+            <h3>Directement</h3>
+            <dl class="contact__liste">
+              <div>
+                <dt>WhatsApp</dt>
+                <dd><a href="https://wa.me/212642695329" target="_blank" rel="noopener" data-site-lien="whatsapp" data-site="whatsappTexte">+212 642 695 329</a></dd>
+              </div>
+              <div>
+                <dt>E-mail</dt>
+                <dd><a href="mailto:yassineoulhaj22@gmail.com" data-site-mail="email" data-site="email">yassineoulhaj22@gmail.com</a></dd>
+              </div>
+              <div>
+                <dt>Localisation</dt>
+                <dd data-site="ville">Berrechid, Maroc</dd>
+              </div>
+            </dl>
+            <div class="contact__actions">
+              <a class="btn btn--primary" href="https://wa.me/212642695329" target="_blank" rel="noopener" data-site-lien="whatsapp">Écrire sur WhatsApp</a>
+            </div>
+          </div>
+          <div class="codes">
+            <div class="code">
+              <a class="code__lien" href="https://wa.me/212642695329" target="_blank" rel="noopener" aria-label="Ouvrir la conversation WhatsApp" data-site-lien="whatsapp">
+                <img src="assets/img/qr-whatsapp.png" alt="QR code WhatsApp : wa.me/212642695329" width="148" height="148" loading="lazy" decoding="async">
+              </a>
+              <p class="code__label">WhatsApp</p>
+            </div>
+            <div class="code">
+              <a class="code__lien" href="mailto:yassineoulhaj22@gmail.com" aria-label="Écrire un e-mail" data-site-mail="email">
+                <img src="assets/img/qr-email.png" alt="QR code e-mail" width="148" height="148" loading="lazy" decoding="async">
+              </a>
+              <p class="code__label">E-mail</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="pied">
+  <div class="enveloppe pied__in">
+    <span class="pied__nom" data-site="titre">Yassine Oulhaj</span>
+    <span class="pied__meta" data-site="pied">© 2026 · Berrechid, Maroc</span>
+  </div>
+</footer>
+
+<script src="firebase-config.js"></script>
+<script src="contenu.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/visites.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var form = document.getElementById('demande');
+  var etat = document.getElementById('etat');
+  var envoi = document.getElementById('envoi');
+  var bouton = document.getElementById('envoyer');
+  var encore = document.getElementById('encore');
+  var pot = document.getElementById('societe');
+
+  var CFG = window.FIREBASE_CONFIG || {};
+  var PID = String(CFG.projectId || '').trim();
+  var KEY = String(CFG.apiKey || '').trim();
+  var pret = PID && KEY && PID.indexOf('REMPLACER') === -1 && KEY.indexOf('REMPLACER') === -1;
+
+  function dire(texte, erreur) {
+    etat.textContent = texte || '';
+    if (erreur) { etat.setAttribute('data-ton', 'erreur'); }
+    else { etat.removeAttribute('data-ton'); }
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    if (pot && pot.value) { return; }
+
+    var nom = form.nom.value.trim();
+    var tel = form.telephone.value.trim();
+    var projet = form.projet.value.trim();
+    var budget = form.budget.value.trim();
+
+    if (nom.length < 2) { dire('Mettez votre nom.', true); form.nom.focus(); return; }
+    if (tel.replace(/[^0-9]/g, '').length < 6) { dire('Vérifiez votre numéro.', true); form.telephone.focus(); return; }
+    if (projet.length < 10) { dire('Décrivez votre projet en une phrase.', true); form.projet.focus(); return; }
+
+    if (!pret) {
+      dire('Le formulaire n’est pas encore relié. Écrivez-moi sur WhatsApp en attendant.', true);
+      return;
+    }
+
+    bouton.disabled = true;
+    dire('Envoi en cours…');
+
+    var url = 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(PID) +
+              '/databases/(default)/documents/demandes?key=' + encodeURIComponent(KEY);
+
+    var corps = {
+      fields: {
+        nom: { stringValue: nom },
+        telephone: { stringValue: tel },
+        projet: { stringValue: projet },
+        budget: { stringValue: budget },
+        statut: { stringValue: 'nouveau' },
+        source: { stringValue: 'site' },
+        creeLe: { stringValue: new Date().toISOString() }
+      }
+    };
+
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(corps)
+    }).then(function (r) {
+      if (!r.ok) { return r.text().then(function (t) { throw new Error(t); }); }
+      form.hidden = true;
+      envoi.hidden = false;
+      envoi.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      dire('');
+    }).catch(function () {
+      dire('L’envoi n’a pas abouti. Réessayez, ou écrivez-moi sur WhatsApp.', true);
+    }).then(function () {
+      bouton.disabled = false;
+    });
+  });
+
+  if (encore) {
+    encore.addEventListener('click', function () {
+      form.reset();
+      form.hidden = false;
+      envoi.hidden = true;
+      dire('');
+      form.nom.focus();
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
