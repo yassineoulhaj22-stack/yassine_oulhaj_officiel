@@ -208,16 +208,30 @@
       var im = new Image();
       im.onload = function () {
         var w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
-        if (w <= largeurMax) { URL.revokeObjectURL(url); res(fichier); return; }
+        var trop = w > largeurMax;
         var c = document.createElement('canvas');
-        c.width = largeurMax;
-        c.height = Math.round(h * (largeurMax / w));
-        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-        var png = /png|svg|webp/.test(fichier.type || '');
+        c.width = trop ? largeurMax : w;
+        c.height = trop ? Math.round(h * (largeurMax / w)) : h;
+        var ctx = c.getContext('2d');
+        ctx.drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+
+        /* Une image qui a de la transparence (une icône, un logo) reste
+           en PNG : sinon le fond deviendrait noir. Le reste part en JPEG
+           0.82, parce qu'une photo de téléphone en PNG pèse trop lourd. */
+        var alpha = false;
+        if (/png|webp|svg/i.test(fichier.type || '')) {
+          try {
+            var d = ctx.getImageData(0, 0, c.width, c.height).data;
+            for (var i = 3; i < d.length; i += 28) {
+              if (d[i] < 250) { alpha = true; break; }
+            }
+          } catch (e) { alpha = true; }
+        }
+        if (!trop && !alpha && /jpe?g/i.test(fichier.type || '')) { res(fichier); return; }
         c.toBlob(function (b) {
-          URL.revokeObjectURL(url);
           res(b || fichier);
-        }, png ? 'image/png' : 'image/jpeg', qualite || 0.82);
+        }, alpha ? 'image/png' : 'image/jpeg', qualite || 0.82);
       };
       im.onerror = function () { URL.revokeObjectURL(url); res(fichier); };
       im.src = url;
@@ -226,39 +240,6 @@
 
   function nomPropre(n) {
     return String(n || 'fichier').replace(/[^a-zA-Z0-9._-]+/g, '-').slice(-60);
-  }
-
-  function televerser(blob, nom) {
-    var buckets = [];
-    if (cfg.storageBucket) { buckets.push(cfg.storageBucket); }
-    buckets.push(cfg.projectId + '.firebasestorage.app', cfg.projectId + '.appspot.com');
-
-    var chemin = 'site/' + Date.now() + '-' + nomPropre(nom);
-
-    function essai(i) {
-      if (i >= buckets.length) { throw new Error('Téléversement impossible : vérifie que Storage est activé et que storage.rules est publié.'); }
-      var b = buckets[i];
-      var url = 'https://firebasestorage.googleapis.com/v0/b/' + b + '/o?uploadType=media&name=' +
-        encodeURIComponent(chemin);
-      return fetch(url, {
-        method: 'POST',
-        headers: { Authorization: 'Bearer ' + etat.idToken, 'Content-Type': blob.type || 'application/octet-stream' },
-        body: blob
-      }).then(function (r) {
-        if (r.status === 404) { return essai(i + 1); }
-        if (!r.ok) {
-          return r.text().then(function (t) {
-            throw new Error('Téléversement refusé (' + r.status + '). ' + t.slice(0, 140));
-          });
-        }
-        return r.json().then(function (d) {
-          cfg.storageBucket = b;
-          return 'https://firebasestorage.googleapis.com/v0/b/' + b + '/o/' +
-            encodeURIComponent(chemin) + '?alt=media&token=' + d.downloadTokens;
-        });
-      });
-    }
-    return essai(0);
   }
 
   /* ============================================================
@@ -321,20 +302,75 @@
 
   /* Storage demande le plan payant : on ne propose le téléversement que
      s'il est explicitement activé, et on l'oublie dès qu'il échoue. */
-  function televersementPossible() {
-    if (!fb) { return false; }
+  /* ---------- Cloudinary : envoi des images et des vidéos ----------
+     Cloudinary accepte un envoi non signé depuis la page : un nom de
+     compte et un preset suffisent. Rien à installer, et ça marche
+     depuis un téléphone. L'APK, lui, ne peut pas passer par là. */
+  var CDN = cfg.cloudinary || {};
+
+  function cdnPossible() {
     if (cfg.televersementImages === false) { return false; }
-    if (!cfg.storageBucket) { return false; }
-    try { if (localStorage.getItem('yo_sans_storage') === '1') { return false; } } catch (e) {}
+    var c = txt(CDN.cloudName).trim();
+    var p = txt(CDN.uploadPreset).trim();
+    if (!c || !p) { return false; }
+    if (c.indexOf('REMPLACER') === 0 || p.indexOf('REMPLACER') === 0) { return false; }
     return true;
   }
-  function oublierStorage() {
-    try { localStorage.setItem('yo_sans_storage', '1'); } catch (e) {}
+
+  function messageEnvoi(reponse) {
+    var m = txt(reponse);
+    if (/preset|unsigned/i.test(m)) {
+      return 'Cloudinary refuse l’envoi : le nom du preset dans firebase-config.js n’est pas le bon.';
+    }
+    if (/extension|not allowed|invalid/i.test(m)) {
+      return 'Cloudinary n’accepte pas ce type de fichier.';
+    }
+    if (/too large|file size|maximum/i.test(m)) {
+      return 'Le fichier est trop lourd pour Cloudinary.';
+    }
+    return 'L’envoi n’a pas abouti. Vérifie la connexion et réessaie.';
   }
-  function noteImage(parent, quoi) {
-    var n = el('p', 'note note--petit',
-      'Storage n’est pas activé : colle un chemin du dépôt (ex. 3ittermaghribi/icone.png) ou une adresse https.');
-    parent.appendChild(n);
+
+  function envoyerCloudinary(fichier, genre, nom, progres) {
+    return new Promise(function (res, rej) {
+      var url = 'https://api.cloudinary.com/v1_1/' + encodeURIComponent(txt(CDN.cloudName).trim()) +
+        '/' + genre + '/upload';
+      var fd = new FormData();
+      fd.append('upload_preset', txt(CDN.uploadPreset).trim());
+      fd.append('file', fichier, nomPropre(nom || 'fichier'));
+      var x = new XMLHttpRequest();
+      x.open('POST', url, true);
+      if (progres && x.upload) {
+        x.upload.onprogress = function (e) {
+          if (e.lengthComputable && e.total) { progres(e.loaded / e.total); }
+        };
+      }
+      x.onload = function () {
+        var d = null;
+        try { d = JSON.parse(x.responseText); } catch (e) {}
+        if (x.status >= 200 && x.status < 300 && d && d.secure_url) { res(d.secure_url); return; }
+        rej(new Error(messageEnvoi(d && d.error && d.error.message)));
+      };
+      x.onerror = function () { rej(new Error('L’envoi n’a pas abouti. Vérifie la connexion et réessaie.')); };
+      x.send(fd);
+    });
+  }
+
+  /* Une petite barre sous le bouton : on voit où en est l'envoi. */
+  function barreEnvoi(parent, texte) {
+    var d = el('div', 'envoi');
+    var t = el('p', 'envoi__texte', texte || 'Préparation…');
+    var rail = el('div', 'envoi__rail');
+    var part = el('div', 'envoi__part');
+    rail.appendChild(part);
+    d.appendChild(t);
+    d.appendChild(rail);
+    parent.appendChild(d);
+    return {
+      texte: function (s) { t.textContent = s; },
+      maj: function (f) { part.style.width = Math.round(Math.max(0, Math.min(1, f)) * 100) + '%'; },
+      fin: function () { if (d.parentNode) { d.parentNode.removeChild(d); } }
+    };
   }
 
   function choisirFichier(accept, cb) {
@@ -345,38 +381,63 @@
     document.body.appendChild(inp);
     inp.addEventListener('change', function () {
       var f = inp.files && inp.files[0];
-      document.body.removeChild(inp);
+      if (inp.parentNode) { inp.parentNode.removeChild(inp); }
       if (f) { cb(f); }
     });
     inp.click();
   }
 
-  function envoyerImage(cb) {
-    if (!fb) {
-      dire('Pas de téléversement ici : écris le chemin d’une image du dépôt (ex. 3ittermaghribi/icone.png) ou une adresse https.', 'err');
-      return;
-    }
+  function envoyerImage(parent, cb) {
     choisirFichier('image/*', function (f) {
       dire('Préparation de l’image…');
+      var barre = barreEnvoi(parent, 'Préparation de l’image…');
       redimensionner(f, 1600, 0.82)
-        .then(function (b) { return televerser(b, f.name); })
-        .then(function (url) { cb(url); touche(); dire('Image envoyée.', 'ok'); })
-        .catch(function (e) { oublierStorage(); dire(e.message, 'err'); redessinerCourant(); });
+        .then(function (blob) {
+          barre.texte('Envoi de l’image…');
+          var nom = f.name || 'image';
+          if (blob && blob.type === 'image/jpeg' && !/\.jpe?g$/i.test(nom)) {
+            nom = nom.replace(/\.[a-z0-9]+$/i, '') + '.jpg';
+          }
+          return envoyerCloudinary(blob, 'image', nom, function (p) { barre.maj(p); });
+        })
+        .then(function (url) {
+          barre.fin();
+          cb(url);
+          touche();
+          dire('Image envoyée.', 'ok');
+        })
+        .catch(function (e) {
+          barre.fin();
+          dire(e.message, 'err');
+        });
     });
   }
 
-  function envoyerFichier(accept, cb) {
-    if (!fb) {
-      dire('Pas de téléversement ici : écris le chemin d’un fichier du dépôt (ex. 3ittermaghribi/dossier.pdf) ou une adresse https.', 'err');
-      return;
-    }
-    choisirFichier(accept, function (f) {
-      if (f.size > 45 * 1024 * 1024) { dire('Fichier trop lourd (45 Mo maximum).', 'err'); return; }
-      dire('Envoi de « ' + f.name + ' » (' + Math.round(f.size / 1024 / 1024 * 10) / 10 + ' Mo)…');
-      televerser(f, f.name)
-        .then(function (url) { cb(url); touche(); dire('Fichier envoyé.', 'ok'); })
-        .catch(function (e) { oublierStorage(); dire(e.message, 'err'); redessinerCourant(); });
+  function envoyerVideo(parent, cb) {
+    choisirFichier('video/*', function (f) {
+      if (f.size > 200 * 1024 * 1024) {
+        dire('Vidéo trop lourde : 200 Mo au maximum.', 'err');
+        return;
+      }
+      var barre = barreEnvoi(parent, 'Envoi de la vidéo…');
+      envoyerCloudinary(f, 'video', f.name, function (p) { barre.maj(p); })
+        .then(function (url) {
+          barre.fin();
+          cb(url);
+          touche();
+          dire('Vidéo envoyée.', 'ok');
+        })
+        .catch(function (e) {
+          barre.fin();
+          dire(e.message, 'err');
+        });
     });
+  }
+
+  function noteImage(parent, avecBouton) {
+    parent.appendChild(el('p', 'note note--petit', avecBouton
+      ? 'Colle un chemin du dépôt (ex. 3ittermaghribi/icone.png) ou une adresse https, ou appuie sur « Envoyer une image ».'
+      : 'Colle un chemin du dépôt (ex. 3ittermaghribi/icone.png) ou une adresse https.'));
   }
 
   /* ---------- champ image : aperçu + chemin + bouton ---------- */
@@ -404,18 +465,18 @@
 
     inp.addEventListener('input', function () { cb(inp.value); apercu(inp.value); touche(); });
     droite.appendChild(inp);
-    if (televersementPossible()) {
+    if (cdnPossible()) {
       var b = el('button', 'btn-mini', 'Envoyer une image');
       b.type = 'button';
       b.addEventListener('click', function () {
-        envoyerImage(function (url) { inp.value = url; cb(url); apercu(url); });
+        envoyerImage(d, function (url) { inp.value = url; cb(url); apercu(url); });
       });
       droite.appendChild(b);
     }
     grille.appendChild(vue);
     grille.appendChild(droite);
     d.appendChild(grille);
-    if (!televersementPossible()) { noteImage(d, 'image'); }
+    noteImage(d, cdnPossible());
     if (opts.aide) { d.appendChild(el('p', 'note note--petit', opts.aide)); }
     parent.appendChild(d);
     return inp;
@@ -432,17 +493,17 @@
     inp.placeholder = opts.placeholder || 'chemin ou adresse du fichier';
     inp.addEventListener('input', function () { cb(inp.value); touche(); });
     d.appendChild(inp);
-    if (televersementPossible()) {
-      var b = el('button', 'btn-mini', opts.bouton || 'Envoyer un fichier');
+    if (opts.genre === 'video' && cdnPossible()) {
+      var b = el('button', 'btn-mini', opts.bouton || 'Envoyer une vidéo');
       b.type = 'button';
       b.style.marginTop = '8px';
       b.addEventListener('click', function () {
-        envoyerFichier(accept, function (url) { inp.value = url; cb(url); });
+        envoyerVideo(d, function (url) { inp.value = url; cb(url); });
       });
       d.appendChild(b);
     }
+    if (opts.genre !== 'video') { noteImage(d, false); }
     parent.appendChild(d);
-    if (!televersementPossible()) { noteImage(d, 'fichier'); }
     return inp;
   }
 
@@ -575,6 +636,7 @@
       video: { fichier: '', affiche: '', titre: '', note: '', verticale: '' },
       pdf: { fichier: '', titre: '', note: '', bouton: '' },
       lien: { url: '', texte: '' },
+      apk: { url: '', texte: '' },
       logo: { fichier: '', titre: '', texte: '' }
     };
     etat.contenu.projets.push(p);
@@ -687,12 +749,12 @@
     p.video = p.video || {};
     sec = bloc(f, 'La vidéo', ouverte('La vidéo'));
     zoneFichier(sec, 'Fichier de la vidéo (MP4)', p.video.fichier, function (v) { p.video.fichier = v; },
-      'video/mp4,video/*', { bouton: 'Envoyer une vidéo' });
+      'video/*', { bouton: 'Envoyer une vidéo', genre: 'video' });
     zoneImage(sec, 'Image d’attente (facultative)', p.video.affiche, function (v) { p.video.affiche = v; });
     champ(sec, 'Titre du bloc', p.video.titre, function (v) { p.video.titre = v; }, { placeholder: 'La vidéo' });
     champ(sec, 'Note sous le titre', p.video.note, function (v) { p.video.note = v; }, { type: 'textarea', rows: 2 });
     zoneFichier(sec, 'Version verticale 9:16 (facultative)', p.video.verticale, function (v) { p.video.verticale = v; },
-      'video/mp4,video/*', { bouton: 'Envoyer la version verticale' });
+      'video/*', { bouton: 'Envoyer la version verticale', genre: 'video' });
 
     /* --- PDF --- */
     p.pdf = p.pdf || {};
@@ -713,6 +775,16 @@
     champ(sec, 'À la place du bouton (si pas encore en ligne)', p.attente.texte, function (v) { p.attente.texte = v; },
       { placeholder: 'Bientôt en ligne' });
     champ(sec, 'Note sous ce texte', p.attente.note, function (v) { p.attente.note = v; }, { type: 'textarea', rows: 2 });
+
+    /* --- APK --- */
+    p.apk = p.apk || {};
+    sec = bloc(f, 'Le fichier APK (Android)', ouverte('Le fichier APK (Android)'));
+    sec.appendChild(el('p', 'note',
+      'L’APK ne peut pas être envoyé d’ici : héberge-le ailleurs (ton dépôt GitHub, comme pour tes autres applications) et colle l’adresse du fichier .apk.'));
+    champ(sec, 'Lien de l’APK', p.apk.url, function (v) { p.apk.url = v; },
+      { inputmode: 'url', placeholder: 'https://…/mon-application.apk' });
+    champ(sec, 'Texte du bouton', p.apk.texte, function (v) { p.apk.texte = v; },
+      { placeholder: 'Télécharger l’APK (Android)' });
 
     /* --- logo --- */
     p.logo = p.logo || {};

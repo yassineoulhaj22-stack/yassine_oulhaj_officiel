@@ -331,6 +331,9 @@
     if (p.lien && p.lien.url) {
       actions.appendChild(lien('btn btn--primary', p.lien.url, p.lien.texte || 'Essayer l’application', true));
     }
+    if (p.apk && p.apk.url) {
+      actions.appendChild(lien('btn btn--ghost', p.apk.url, p.apk.texte || 'Télécharger l’APK (Android)', true));
+    }
     if (p.attente && p.attente.texte) {
       var b = el('span', 'btn btn--attente', p.attente.texte);
       b.setAttribute('aria-disabled', 'true');
