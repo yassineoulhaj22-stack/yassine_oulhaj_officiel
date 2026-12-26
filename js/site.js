@@ -2,14 +2,23 @@
    Mise en page du site
    ------------------------------------------------------------
    Ce fichier lit contenu.js et remplit les pages. Il ne contient
-   aucun texte du site : pour changer un mot, ouvre contenu.js.
+   aucun texte du site : pour changer un mot, ouvre contenu.js
+   ou l'administration (admin.html).
+
+   Il gère aussi l'aperçu local : quand tu modifies le site depuis
+   l'administration, le brouillon enregistré dans ce navigateur
+   s'affiche ici, avec un petit repère « aperçu local ». Les
+   visiteurs, eux, voient toujours contenu.js.
    ============================================================ */
 (function () {
   'use strict';
 
+  var CLE_BROUILLON = 'yo_contenu_brouillon_v1';
+
   var C = window.CONTENU || { site: {}, projets: [] };
   var S = C.site || {};
   var projets = C.projets || [];
+  var brouillon = false;
 
   /* ---------- petits outils ---------- */
   function el(tag, classe, texte) {
@@ -41,6 +50,33 @@
     }
     return null;
   }
+  function texte(v) {
+    return (v == null) ? '' : String(v);
+  }
+  function liste(v) {
+    return Object.prototype.toString.call(v) === '[object Array]' ? v : [];
+  }
+
+  /* ---------- brouillon local ---------- */
+  function lireBrouillon() {
+    var brut = '';
+    try { brut = localStorage.getItem(CLE_BROUILLON) || ''; } catch (e) { return null; }
+    if (!brut) { return null; }
+    try {
+      var c = JSON.parse(brut);
+      /* Un brouillon enregistré en mode Firebase n'est jamais affiché
+         sur le site public : c'est Firestore qui fait foi. */
+      if (c && c.site && liste(c.projets) && c.mode !== 'firebase') { return c; }
+    } catch (e2) { /* brouillon illisible : on garde contenu.js */ }
+    return null;
+  }
+
+  function signalerApercu() {
+    var b = el('div', 'apercu');
+    b.appendChild(el('span', 'apercu__point'));
+    b.appendChild(el('span', null, 'Aperçu local, pas encore publié'));
+    document.body.appendChild(b);
+  }
 
   /* ---------- textes communs ---------- */
   function remplirTextes() {
@@ -48,7 +84,7 @@
     for (var i = 0; i < champs.length; i++) {
       var cle = champs[i].getAttribute('data-site');
       if (!S[cle]) { continue; }
-      /* Le grand titre se coupe en deux lignes : le nom, puis le prénom en or. */
+      /* Le grand titre se coupe en deux lignes : le prénom, puis le nom en or. */
       if (cle === 'titre' && champs[i].tagName === 'H1') {
         var mots = String(S[cle]).trim().split(' ');
         champs[i].textContent = '';
@@ -70,46 +106,102 @@
       var k = liens[j].getAttribute('data-site-lien');
       if (S[k]) { liens[j].setAttribute('href', S[k]); }
     }
-    var tel = document.querySelectorAll('[data-site-mail]');
-    for (var m = 0; m < tel.length; m++) {
-      var e = tel[m].getAttribute('data-site-mail');
-      if (S[e]) { tel[m].setAttribute('href', 'mailto:' + S[e]); }
+    var mails = document.querySelectorAll('[data-site-mail]');
+    for (var m = 0; m < mails.length; m++) {
+      var e = mails[m].getAttribute('data-site-mail');
+      if (S[e]) { mails[m].setAttribute('href', 'mailto:' + S[e]); }
     }
     var listes = document.querySelectorAll('[data-site-liste]');
     for (var n = 0; n < listes.length; n++) {
       var cleListe = listes[n].getAttribute('data-site-liste');
       var valeurs = S[cleListe];
-      if (Object.prototype.toString.call(valeurs) === '[object Array]') {
+      if (liste(valeurs).length) {
         for (var q = 0; q < valeurs.length; q++) {
+          if (!valeurs[q]) { continue; }
           listes[n].appendChild(el('p', null, valeurs[q]));
         }
       }
     }
-    if (S.titre) { document.title = S.nom || document.title; }
+    if (S.nom) { document.title = S.titre ? (S.nom + ' — ' + S.titre) : S.nom; }
+  }
+
+  /* ---------- accueil : les chiffres ---------- */
+  function chiffres() {
+    var zone = document.getElementById('bandeau');
+    if (!zone) { return; }
+    if (S.montrerChiffres === false || !projets.length) { zone.hidden = true; return; }
+    var ecrans = 0, applis = 0;
+    for (var i = 0; i < projets.length; i++) {
+      ecrans += liste(projets[i].ecrans).length;
+      if ((projets[i].lien && projets[i].lien.url) || projets[i].attente) { applis++; }
+    }
+    document.getElementById('chiffre-projets').textContent = deux(projets.length);
+    document.getElementById('chiffre-ecrans').textContent = deux(ecrans);
+    document.getElementById('chiffre-applis').textContent = deux(applis);
+    zone.hidden = false;
+  }
+  function deux(n) { return (n < 10 ? '0' : '') + n; }
+
+  /* ---------- accueil : l'écran de la scène 3D ---------- */
+  function sceneEcran() {
+    var boite = document.getElementById('scene-tel');
+    var im = document.getElementById('scene-ecran');
+    if (!boite || !im) { return; }
+    var src = texte(S.heroVisuel).trim();
+    var alt = '';
+    if (!src && projets.length) {
+      var p = projets[0];
+      src = texte(p.visuel).trim();
+      alt = texte(p.visuelAlt) || ('Écran de l’application ' + texte(p.nom));
+    }
+    if (!src) {
+      boite.hidden = true;
+      var sc = document.getElementById('scene');
+      if (sc) { sc.className += ' scene--seule'; }
+      return;
+    }
+    im.src = src;
+    im.alt = alt;
+    boite.hidden = false;
   }
 
   /* ---------- accueil : les tuiles de projets ---------- */
   function tuiles() {
     var zone = document.getElementById('tuiles');
+    var vide = document.getElementById('projets-vide');
     if (!zone) { return; }
+    if (!projets.length) {
+      zone.hidden = true;
+      if (vide) { vide.hidden = false; }
+      return;
+    }
+    zone.hidden = false;
+    if (vide) { vide.hidden = true; }
+
     for (var i = 0; i < projets.length; i++) {
       var p = projets[i];
       var a = el('a', 'tuile');
       a.href = 'projet.html?p=' + encodeURIComponent(p.id);
+      a.setAttribute('data-tuile', String(i));
 
       var visuel = el('span', 'tuile__visuel');
-      visuel.appendChild(img(p.visuel, p.visuelAlt, 420, 933));
+      if (p.visuel) {
+        visuel.appendChild(img(p.visuel, p.visuelAlt || ('Aperçu du projet ' + texte(p.nom)), 420, 933));
+      } else {
+        visuel.className += ' tuile__visuel--vide';
+      }
       a.appendChild(visuel);
 
       var corps = el('span', 'tuile__corps');
-      corps.appendChild(img(p.icone, '', 40, 40, 'tuile__icone'));
-      var bloc = el('span');
-      bloc.appendChild(el('span', 'tuile__nom', p.nom));
-      bloc.appendChild(el('span', 'tuile__role', p.tuileRole || p.role));
+      if (p.icone) { corps.appendChild(img(p.icone, '', 40, 40, 'tuile__icone')); }
+      var bloc = el('span', 'tuile__texte');
+      bloc.appendChild(el('span', 'tuile__nom', texte(p.nom) || 'Projet'));
+      bloc.appendChild(el('span', 'tuile__role', texte(p.tuileRole) || texte(p.role)));
       corps.appendChild(bloc);
       corps.appendChild(el('span', 'tuile__fleche', '→'));
       a.appendChild(corps);
 
+      a.appendChild(el('span', 'tuile__lueur'));
       zone.appendChild(a);
     }
   }
@@ -119,7 +211,7 @@
     var zone = document.getElementById('projet');
     if (!zone) { return; }
     var id = (location.search.match(/[?&]p=([^&]+)/) || [])[1] || '';
-    var p = trouver(decodeURIComponent(id));
+    var p = trouver(decodeURIComponent(id.replace(/\+/g, ' ')));
 
     if (!p) {
       var vide = el('section', 'fiche');
@@ -134,7 +226,7 @@
       return;
     }
 
-    document.title = p.nom + ' · ' + (S.titre || 'Portfolio');
+    document.title = (texte(p.nom) || 'Projet') + ' · ' + (S.titre || S.nom || 'Portfolio');
 
     /* --- en-tête du projet --- */
     var fiche = el('section', 'fiche');
@@ -142,18 +234,17 @@
     e1.appendChild(lien('fiche__retour', 'index.html#projets', '← Tous les projets'));
 
     var tete = el('div', 'fiche__tete');
-    tete.appendChild(img(p.icone, 'Icône de l’application ' + p.nom, 66, 66, 'fiche__icone'));
+    if (p.icone) { tete.appendChild(img(p.icone, 'Icône de l’application ' + texte(p.nom), 66, 66, 'fiche__icone')); }
     var boite = el('div');
-    boite.appendChild(el('h1', null, p.nom));
-    boite.appendChild(el('p', 'fiche__role', p.role));
+    boite.appendChild(el('h1', null, texte(p.nom) || 'Projet'));
+    if (p.role) { boite.appendChild(el('p', 'fiche__role', p.role)); }
     tete.appendChild(boite);
     e1.appendChild(tete);
 
     if (p.probleme) {
       var pb = el('div', 'probleme');
       pb.appendChild(el('p', 'probleme__label', 'La problématique'));
-      var bq = el('blockquote', null, p.probleme);
-      pb.appendChild(bq);
+      pb.appendChild(el('blockquote', null, p.probleme));
       e1.appendChild(pb);
     }
     if (p.intro) { e1.appendChild(el('p', 'fiche__intro', p.intro)); }
@@ -162,13 +253,15 @@
     if (p.lien && p.lien.url) {
       actions.appendChild(lien('btn btn--primary', p.lien.url, p.lien.texte || 'Essayer l’application', true));
     }
-    if (p.attente) {
-      var b = el('span', 'btn btn--attente', p.attente.texte || 'Bientôt en ligne');
+    if (p.attente && p.attente.texte) {
+      var b = el('span', 'btn btn--attente', p.attente.texte);
       b.setAttribute('aria-disabled', 'true');
       actions.appendChild(b);
     }
-    if (p.pdf) {
-      actions.appendChild(lien('btn btn--ghost', p.pdf.fichier, 'Ouvrir le dossier (PDF)', true));
+    var boutonPdf = null;
+    if (p.pdf && p.pdf.fichier) {
+      boutonPdf = lien('btn btn--ghost', p.pdf.fichier, p.pdf.bouton || 'Ouvrir le dossier (PDF)', true);
+      actions.appendChild(boutonPdf);
     }
     if (actions.childNodes.length) { e1.appendChild(actions); }
     if (p.attente && p.attente.note) { e1.appendChild(el('p', 'projet__note', p.attente.note)); }
@@ -180,7 +273,22 @@
     var sec = el('section', 'section');
     var e2 = el('div', 'enveloppe');
 
-    if (p.pdf) {
+    /* blocs de texte libres */
+    var blocs = liste(p.blocs);
+    for (var b1 = 0; b1 < blocs.length; b1++) {
+      var bloc = blocs[b1] || {};
+      if (!bloc.titre && !bloc.texte) { continue; }
+      var zb = el('div', 'bloc');
+      if (bloc.titre) { zb.appendChild(el('h2', 'bloc__titre', bloc.titre)); }
+      var paragraphes = texte(bloc.texte).split(/\n{2,}/);
+      for (var b2 = 0; b2 < paragraphes.length; b2++) {
+        if (paragraphes[b2].trim()) { zb.appendChild(el('p', 'bloc__texte', paragraphes[b2].trim())); }
+      }
+      e2.appendChild(zb);
+    }
+
+    /* le dossier PDF */
+    if (p.pdf && p.pdf.fichier) {
       var bpdf = el('div', 'bloc');
       bpdf.appendChild(el('h2', 'bloc__titre', p.pdf.titre || 'Le dossier'));
       if (p.pdf.note) { bpdf.appendChild(el('p', 'bloc__note', p.pdf.note)); }
@@ -190,6 +298,7 @@
       e2.appendChild(bpdf);
     }
 
+    /* la vidéo */
     if (p.video && p.video.fichier) {
       var bv = el('div', 'bloc');
       bv.appendChild(el('h2', 'bloc__titre', p.video.titre || 'La vidéo'));
@@ -221,18 +330,26 @@
       e2.appendChild(bv);
     }
 
-    if (p.ecrans && p.ecrans.length) {
+    /* les écrans */
+    var ecrans = liste(p.ecrans);
+    if (ecrans.length) {
       var be = el('div', 'bloc');
       be.appendChild(el('h2', 'bloc__titre', 'Les écrans'));
-      be.appendChild(el('p', 'bloc__note', p.ecrans.length + ' écrans de l’application, en haute fidélité.'));
+      be.appendChild(el('p', 'bloc__note', ecrans.length + (ecrans.length > 1 ? ' écrans de l’application, en haute fidélité.' : ' écran de l’application, en haute fidélité.')));
       var ce = el('div', 'ecrans');
-      for (var k = 0; k < p.ecrans.length; k++) {
-        ce.appendChild(img(p.ecrans[k].fichier, p.ecrans[k].alt, 420, 933));
+      for (var k = 0; k < ecrans.length; k++) {
+        var ec = ecrans[k] || {};
+        if (!ec.fichier) { continue; }
+        var figure = el('figure', 'ecran');
+        figure.appendChild(img(ec.fichier, ec.legende || ('Écran de ' + texte(p.nom)), 420, 933));
+        if (ec.legende) { figure.appendChild(el('figcaption', 'ecran__legende', ec.legende)); }
+        ce.appendChild(figure);
       }
       be.appendChild(ce);
       e2.appendChild(be);
     }
 
+    /* le logo */
     if (p.logo && p.logo.fichier) {
       var bl = el('div', 'bloc');
       bl.appendChild(el('h2', 'bloc__titre', p.logo.titre || 'Le logo'));
@@ -256,18 +373,169 @@
 
     sec.appendChild(e2);
     zone.appendChild(sec);
+
+    /* Un fichier annoncé mais absent (dossier pas encore déposé) :
+       on le dit calmement au lieu d'un bouton qui renvoie une erreur. */
+    verifierFichiers(p, boutonPdf);
   }
 
-  /* ---------- départ ----------
-     Si Firebase est configuré, les textes et projets enregistrés
-     depuis l'administration prennent le pas sur contenu.js.
-     Sinon, contenu.js est utilisé tel quel. */
+  function verifierFichiers(p, boutonPdf) {
+    if (!window.fetch) { return; }
+    function absent(url) {
+      return fetch(url, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+        return r.ok === false && (r.status === 404 || r.status === 403);
+      }).catch(function () { return false; });
+    }
+    if (boutonPdf) {
+      absent(p.pdf.fichier).then(function (manque) {
+        if (!manque) { return; }
+        var b = el('span', 'btn btn--attente', 'Dossier pas encore en ligne');
+        b.setAttribute('aria-disabled', 'true');
+        boutonPdf.parentNode.replaceChild(b, boutonPdf);
+      });
+    }
+    if (p.video && p.video.fichier) {
+      absent(p.video.fichier).then(function (manque) {
+        if (!manque) { return; }
+        var v = document.querySelector('.video');
+        if (!v) { return; }
+        var n = el('p', 'bloc__note', 'La vidéo n’est pas encore en ligne.');
+        v.parentNode.replaceChild(n, v);
+      });
+    }
+  }
+
+  /* ---------- formulaire de contact ---------- */
+  function formulaire() {
+    var form = document.getElementById('demande');
+    if (!form) { return; }
+    var etat = document.getElementById('etat');
+    var envoi = document.getElementById('envoi');
+    var bouton = document.getElementById('envoyer');
+    var encore = document.getElementById('encore');
+    var pot = document.getElementById('societe');
+
+    var CFG = window.FIREBASE_CONFIG || {};
+    var PID = String(CFG.projectId || '').trim();
+    var KEY = String(CFG.apiKey || '').trim();
+    var pret = PID && KEY && PID.indexOf('REMPLACER') === -1 && KEY.indexOf('REMPLACER') === -1;
+
+    function dire(t, erreur) {
+      etat.textContent = t || '';
+      if (erreur) { etat.className = 'form__etat erreur'; }
+      else { etat.className = 'form__etat'; }
+    }
+
+    function whatsappDe(nom, tel, projet, budget) {
+      var base = texte(S.whatsapp).trim() || 'https://wa.me/212642695329';
+      var num = base.replace(/[^0-9]/g, '');
+      var m = 'Bonjour Yassine, je suis ' + nom + ' (' + tel + '). ' + projet;
+      if (budget) { m += ' Budget : ' + budget + '.'; }
+      return 'https://wa.me/' + num + '?text=' + encodeURIComponent(m);
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (pot && pot.value) { return; }
+
+      var nom = form.nom.value.trim();
+      var tel = form.telephone.value.trim();
+      var projet = form.projet.value.trim();
+      var budget = form.budget.value.trim();
+
+      if (nom.length < 2) { dire('Mettez votre nom.', true); form.nom.focus(); return; }
+      if (tel.replace(/[^0-9]/g, '').length < 6) { dire('Vérifiez votre numéro.', true); form.telephone.focus(); return; }
+      if (projet.length < 10) { dire('Décrivez votre projet en une phrase.', true); form.projet.focus(); return; }
+
+      /* Pas de base de données : la demande part par WhatsApp, déjà écrite. */
+      if (!pret) {
+        var lienWa = whatsappDe(nom, tel, projet, budget);
+        document.getElementById('envoi-titre').textContent = 'Votre demande est prête.';
+        document.getElementById('envoi-texte').textContent = 'WhatsApp s’ouvre avec votre message déjà écrit : il ne reste qu’à l’envoyer. Je vous réponds au numéro que vous avez laissé.';
+        var gros = envoi.querySelector('.btn--primary');
+        if (gros) { gros.href = lienWa; }
+        form.hidden = true;
+        envoi.hidden = false;
+        dire('');
+        try { window.open(lienWa, '_blank', 'noopener'); } catch (e2) { /* le bouton reste là */ }
+        return;
+      }
+
+      bouton.disabled = true;
+      dire('Envoi en cours…');
+
+      var url = 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(PID) +
+                '/databases/(default)/documents/demandes?key=' + encodeURIComponent(KEY);
+
+      var corps = {
+        fields: {
+          nom: { stringValue: nom },
+          telephone: { stringValue: tel },
+          projet: { stringValue: projet },
+          budget: { stringValue: budget },
+          statut: { stringValue: 'nouveau' },
+          source: { stringValue: 'site' },
+          creeLe: { stringValue: new Date().toISOString() }
+        }
+      };
+
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(corps)
+      }).then(function (r) {
+        if (!r.ok) { return r.text().then(function (t) { throw new Error(t); }); }
+        form.hidden = true;
+        envoi.hidden = false;
+        envoi.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        dire('');
+      }).catch(function () {
+        dire('L’envoi n’a pas abouti. Réessayez, ou écrivez-moi sur WhatsApp.', true);
+      }).then(function () {
+        bouton.disabled = false;
+      });
+    });
+
+    if (encore) {
+      encore.addEventListener('click', function () {
+        form.reset();
+        form.hidden = false;
+        envoi.hidden = true;
+        dire('');
+        form.nom.focus();
+      });
+    }
+  }
+
+  /* ---------- départ ---------- */
   function demarrer() {
     remplirTextes();
+    sceneEcran();
+    chiffres();
     tuiles();
     pageProjet();
+    formulaire();
+    if (brouillon) { signalerApercu(); }
+    if (window.SCENE3D && window.SCENE3D.init) {
+      window.SCENE3D.init(document.getElementById('scene'));
+    }
+    /* La page d'entrée démarre ici : elle connaît alors les textes
+       et la durée réglés dans l'administration. */
+    if (window.INTRO && window.INTRO.demarrer) {
+      window.INTRO.demarrer(S);
+    }
   }
 
+  /* Le brouillon local prend le pas sur contenu.js, mais seulement
+     s'il contient quelque chose : sinon le site publie s'affiche. */
+  var b = lireBrouillon();
+  if (b && (b.site || liste(b.projets).length)) {
+    C = b; S = b.site || S; projets = liste(b.projets);
+    brouillon = true;
+  }
+
+  /* Si Firebase est configuré, le contenu enregistré dans la base
+     prend le pas (c'est le mode d'administration en ligne). */
   var cfg = window.FIREBASE_CONFIG || {};
   var configure = cfg.projectId && cfg.apiKey &&
     cfg.projectId.indexOf('REMPLACER') !== 0 && cfg.apiKey.indexOf('REMPLACER') !== 0;
@@ -283,9 +551,9 @@
       return r.ok ? r.json() : null;
     }).then(function (doc) {
       var brut = doc && doc.fields && doc.fields.json && doc.fields.json.stringValue;
-      if (brut) {
+      if (brut && !brouillon) {
         var c = JSON.parse(brut);
-        if (c && c.site && c.projets && c.projets.length) {
+        if (c && c.site) {
           window.CONTENU = c; C = c; S = c.site; projets = c.projets;
         }
       }
